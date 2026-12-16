@@ -12,7 +12,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}
 h1{font:700 22px Georgia,serif;margin:0}h2{margin:.3em 0}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .narr{font:italic 19px/1.45 Georgia,serif;border-left:4px solid var(--acc)}
 button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer}
@@ -28,7 +29,8 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 </head>
 <body>
 <main>
-<header><h1>🐺 Moonhollow</h1><button id="vt"></button></header>
+<header><h1>🐺 Moonhollow</h1><div><button id="vt"></button> <button id="am"></button></div></header>
+<div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select><p class="m">Tip: voices marked Natural, Premium or Enhanced sound the most human.</p></div>
 <div id="app"></div>
 </main>
 <script>
@@ -39,9 +41,71 @@ const R={wolf:{n:'Werewolf',e:'🐺',d:'Each night, hunt with the pack. Don’t 
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,conn,code='',myName='',pid=ls('ww-pid')||(Math.random().toString(36).slice(2,10));ls('ww-pid',pid);
 
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=.8;speechSynthesis.speak(u)}catch(e){}}
-function vtl(){$('vt').textContent=voice?'🔊 Narrator on':'🔈 Narrator off'}
-$('vt').onclick=()=>{voice=!voice;vtl();if(voice&&V)speak(V.narr);else try{speechSynthesis.cancel()}catch(e){}};vtl();
+/* ---------- Narrator voice & ambience ---------- */
+let voices=[],vObj=null,spk=0,ac,amb=false,ambNodes=null,howlT;
+function score(v){
+  const n=v.name.toLowerCase();let s=0;
+  if(!/^en/i.test(v.lang))return -1;
+  if(/natural|neural|online/.test(n))s+=50;
+  if(/premium|enhanced|siri/.test(n))s+=40;
+  if(/google/.test(n))s+=20;
+  if(/daniel|oliver|arthur|ryan|george|thomas|alex|fred|rishi|aaron|guy|davis|brian|eric|christopher|male/.test(n))s+=15;
+  if(/en[-_]gb/i.test(v.lang))s+=10;
+  if(/compact|espeak/.test(n))s-=30;
+  return s;
+}
+function loadVoices(){
+  try{voices=speechSynthesis.getVoices().filter(v=>score(v)>=0).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}
+  const saved=ls('ww-voice');vObj=voices.find(v=>v.name===saved)||voices[0]||null;
+  $('vsel').innerHTML=voices.map(v=>`<option value="${esc(v.name)}" ${vObj&&v.name===vObj.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option>Default voice</option>';
+}
+try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}loadVoices();
+$('vsel').onchange=e=>{vObj=voices.find(v=>v.name===e.target.value)||vObj;if(vObj)ls('ww-voice',vObj.name);speak('Moonhollow sleeps, but something stirs in the dark.')};
+function speak(t){
+  try{speechSynthesis.cancel()}catch(e){}
+  const my=++spk,parts=t.match(/[^.!?]+[.!?]+["”’]*|[^.!?]+$/g)||[t];let i=0;
+  const next=()=>{
+    if(my!==spk||i>=parts.length)return;
+    const line=parts[i++].trim();if(!line)return next();
+    const u=new SpeechSynthesisUtterance(line);
+    if(vObj)u.voice=vObj;
+    u.rate=.8+Math.random()*.07;u.pitch=.7+Math.random()*.12;
+    u.onend=()=>setTimeout(next,/!$/.test(line)?450:700);
+    u.onerror=()=>setTimeout(next,150);
+    try{speechSynthesis.speak(u)}catch(e){}
+  };
+  setTimeout(next,150);
+}
+function vtl(){$('vt').textContent=voice?'🔊 Narrator on':'🔈 Narrator off';$('vs').style.display=voice?'block':'none'}
+$('vt').onclick=()=>{voice=!voice;vtl();if(voice&&V)speak(V.narr);else{spk++;try{speechSynthesis.cancel()}catch(e){}}};vtl();
+function ambStart(){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const m=ac.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.07,ac.currentTime+3);m.connect(ac.destination);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;lp.connect(m);
+  const os=[55,55.4,82.5].map(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();return o});
+  const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+  const ns=ac.createBufferSource();ns.buffer=b;ns.loop=true;
+  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.8;
+  const wg=ac.createGain();wg.gain.value=.5;
+  const lfo=ac.createOscillator();lfo.frequency.value=.12;const lg=ac.createGain();lg.gain.value=.4;lfo.connect(lg);lg.connect(wg.gain);lfo.start();
+  ns.connect(bp);bp.connect(wg);wg.connect(m);ns.start();
+  ambNodes={stop(){m.gain.cancelScheduledValues(ac.currentTime);m.gain.setValueAtTime(m.gain.value,ac.currentTime);m.gain.linearRampToValueAtTime(0,ac.currentTime+1);setTimeout(()=>{os.forEach(o=>o.stop());ns.stop();lfo.stop()},1200)}};
+  howlT=setInterval(()=>{if(Math.random()<.35)howl()},25000);
+}
+function howl(){
+  if(!ac||!amb)return;
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),vib=ac.createOscillator(),vg=ac.createGain(),lp=ac.createBiquadFilter();
+  o.type='triangle';o.frequency.setValueAtTime(260,t);o.frequency.linearRampToValueAtTime(520,t+1.2);o.frequency.linearRampToValueAtTime(430,t+3.2);o.frequency.linearRampToValueAtTime(240,t+4.6);
+  vib.frequency.value=5.5;vg.gain.value=9;vib.connect(vg);vg.connect(o.frequency);
+  lp.type='lowpass';lp.frequency.value=1400;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.8);g.gain.linearRampToValueAtTime(.05,t+3.5);g.gain.linearRampToValueAtTime(0,t+4.8);
+  const dl=ac.createDelay(1);dl.delayTime.value=.45;const fb=ac.createGain();fb.gain.value=.4;dl.connect(fb);fb.connect(dl);
+  o.connect(lp);lp.connect(g);g.connect(ac.destination);g.connect(dl);dl.connect(ac.destination);
+  o.start(t);vib.start(t);o.stop(t+5);vib.stop(t+5);
+}
+function aml(){$('am').textContent=amb?'🌙 Ambience on':'🌙 Ambience off'}
+$('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart();setTimeout(howl,1500)}else{clearInterval(howlT);ambNodes&&ambNodes.stop()}};aml();
+function onNarr(v){if(voice)speak(v.narr);if(amb&&v.phase==='wolves')setTimeout(howl,2500)}
 
 /* ---------- Landing ---------- */
 function landing(msg){
@@ -121,7 +185,7 @@ async function joinGame(){
   peer.on('open',()=>{
     conn=peer.connect('ww-'+code,{reliable:true});
     conn.on('open',()=>{clearTimeout(to);conn.send({k:'join',pid,name:myName})});
-    conn.on('data',m=>{if(m.k==='view'){V=m.v;if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;if(voice)speak(V.narr)}render()}else if(m.k==='err'){landing(m.msg)}});
+    conn.on('data',m=>{if(m.k==='view'){V=m.v;if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}render()}else if(m.k==='err'){landing(m.msg)}});
     conn.on('close',()=>retry());
   });
 }
@@ -207,7 +271,7 @@ function view(id){
 }
 function push(){
   Object.keys(conns).forEach(i=>{try{conns[i].send({k:'view',v:view(i)})}catch(e){}});
-  V=view('host');if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;if(voice)speak(V.narr)}
+  V=view('host');if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}
   render();
 }
 
