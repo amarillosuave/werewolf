@@ -31,7 +31,6 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <header><h1>🐺 Moonhollow</h1><button id="vt"></button></header>
 <div id="app"></div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,13 +46,13 @@ $('vt').onclick=()=>{voice=!voice;vtl();if(voice&&V)speak(V.narr);else try{speec
 /* ---------- Landing ---------- */
 function landing(msg){
   const r=new URLSearchParams(location.search).get('r')||'';
-  $('app').innerHTML=`<div class="card">${msg?`<p><b>${esc(msg)}</b></p>`:''}<input id="nm" maxlength="16" placeholder="Your name" value="${esc(ls('ww-name')||'')}">
+  $('app').innerHTML=`<div class="card">${msg?`<p><b>${esc(msg)}</b></p>`:''}<p id="st" class="m c"></p><input id="nm" maxlength="16" placeholder="Your name" value="${esc(ls('ww-name')||'')}">
   <input id="cd" maxlength="4" placeholder="Room code" value="${esc(r.toUpperCase())}" style="text-transform:uppercase">
   <button class="p full" id="jn">Join game</button>
   <p class="m c">or</p><button class="full" id="ho">Host a new game</button>
   <p class="m">The host’s phone runs the game, so the host should keep this page open.</p></div>`;
-  $('jn').onclick=()=>{myName=$('nm').value.trim();code=$('cd').value.trim().toUpperCase();if(!myName||code.length!==4)return;ls('ww-name',myName);joinGame()};
-  $('ho').onclick=()=>{myName=$('nm').value.trim();if(!myName)return;ls('ww-name',myName);hostGame()};
+  $('jn').onclick=()=>{myName=$('nm').value.trim();code=$('cd').value.trim().toUpperCase();if(!myName||code.length!==4){status('Enter your name and the 4-letter room code.');return}ls('ww-name',myName);joinGame()};
+  $('ho').onclick=()=>{myName=$('nm').value.trim();if(!myName){status('Please enter your name first.');return}ls('ww-name',myName);hostGame()};
 }
 landing();
 
@@ -90,24 +89,38 @@ const N={
 };
 
 /* ---------- Network ---------- */
-function hostGame(){
-  isHost=true;const L='ABCDEFGHJKMNPQRSTUVWXYZ';code=Array.from({length:4},()=>pick(L)).join('');
+function status(m){let e=$('st');if(!e){$('app').insertAdjacentHTML('afterbegin','<p id="st" class="m c"></p>');e=$('st')}e.textContent=m}
+function ensurePeer(){
+  if(window.Peer)return Promise.resolve();
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+  return urls.reduce((p,u)=>p.catch(()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=()=>window.Peer?res():rej();sc.onerror=rej;document.head.appendChild(sc)})),Promise.reject()).then(()=>{if(!window.Peer)throw 0});
+}
+const LIBFAIL='Couldn’t load the networking library. Check your internet connection or ad blocker and try again.';
+async function hostGame(){
+  isHost=true;status('Setting up your room…');
+  try{await ensurePeer()}catch(e){status(LIBFAIL);return}
+  const L='ABCDEFGHJKMNPQRSTUVWXYZ';code=Array.from({length:4},()=>pick(L)).join('');
+  if(peer)peer.destroy();
   peer=new Peer('ww-'+code);
-  peer.on('error',e=>{if(e.type==='unavailable-id')hostGame();else $('app').insertAdjacentHTML('afterbegin','<p class="m">Network problem: '+esc(e.type)+'</p>')});
+  const to=setTimeout(()=>status('Still trying to reach the connection server… if this takes more than 15 seconds, your network may be blocking it. Try mobile data or another Wi-Fi.'),8000);
+  peer.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id')hostGame();else status('Network problem ('+e.type+'). Try again, or switch network.')});
   peer.on('open',()=>{
+    clearTimeout(to);
     G={phase:'lobby',round:0,n:1,narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();
   });
 }
-function joinGame(){
-  isHost=false;$('app').innerHTML='<div class="card c">Connecting…</div>';
+async function joinGame(){
+  isHost=false;status('Connecting…');
+  try{await ensurePeer()}catch(e){status(LIBFAIL);return}
   if(peer)peer.destroy();
   peer=new Peer();
-  peer.on('error',()=>retry());
+  const to=setTimeout(()=>status('Still connecting… make sure the host has the game open and you’re on a good connection.'),10000);
+  peer.on('error',e=>{clearTimeout(to);if(e.type==='peer-unavailable'&&!V){landing('Couldn’t find room '+code+'. Check the code, and make sure the host has the game open.');return}retry()});
   peer.on('open',()=>{
     conn=peer.connect('ww-'+code,{reliable:true});
-    conn.on('open',()=>conn.send({k:'join',pid,name:myName}));
+    conn.on('open',()=>{clearTimeout(to);conn.send({k:'join',pid,name:myName})});
     conn.on('data',m=>{if(m.k==='view'){V=m.v;if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;if(voice)speak(V.narr)}render()}else if(m.k==='err'){landing(m.msg)}});
     conn.on('close',()=>retry());
   });
