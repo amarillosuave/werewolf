@@ -30,8 +30,10 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <body>
 <main>
 <header><h1>🐺 Moonhollow</h1><div><button id="vt"></button> <button id="am"></button></div></header>
-<div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound the most human. Pick one and wait for “AI voice ready”. Using a separate laptop as the narrator works best.</p></div>
+<div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
+<label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
+<p class="m c" id="ver">Game version: bots + Cupid + faster AI voice + vote reveal</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -44,7 +46,7 @@ let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,c
 /* ---------- Narrator voice & ambience ---------- */
 let voices=[],vObj=null,spk=0,ac,amb=false,ambNodes=null,howlT;
 const KOK=[['bm_george','George (British male, deep)'],['bm_fable','Fable (British male, storyteller)'],['bm_lewis','Lewis (British male)'],['bm_daniel','Daniel (British male)'],['bf_emma','Emma (British female)'],['af_heart','Heart (American female, top rated)'],['af_bella','Bella (American female)'],['am_fenrir','Fenrir (American male)'],['am_michael','Michael (American male)']];
-let kk=null,kkState='off',kkVoice='bm_george',useK=false,kSrc=null,kac=null,kw=null,kkP=null,kid=0,kpend={};
+let kk=null,kkState='off',kkVoice='bm_george',useK=false,kSrc=null,kac=null,kw=null,kkP=null,kid=0,kpend={},spd=parseFloat(ls('ww-spd'))||1.15,kcache=new Map(),kbusy=false,khi=[],klo=[],pfKey='';
 const WK=`import {KokoroTTS} from 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
 let tts,q=Promise.resolve();
 const run=async m=>{try{
@@ -75,7 +77,7 @@ function loadVoices(){
 }
 try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}loadVoices();
 function kst(m){const e=$('kst');if(e)e.textContent=m}
-function kkFail(e,res){console.error(e);kkState='failed';kkP=null;kst('Couldn’t load the AI voice, so the standard voice will be used.');try{kw&&kw.terminate()}catch(x){}kw=null;res&&res()}
+function kkFail(e,res){console.error(e);kkState='failed';kkP=null;kcache.clear();khi.length=0;klo.length=0;kbusy=false;pfKey='';kst('Couldn’t load the AI voice, so the standard voice will be used.');try{kw&&kw.terminate()}catch(x){}kw=null;res&&res()}
 function kkLoad(){
   return kkP||(kkP=new Promise(res=>{
     kkState='loading';kst('Loading the AI voice… the first time it downloads once (about 90 MB), so use Wi-Fi.');
@@ -83,19 +85,42 @@ function kkLoad(){
     kw.onerror=e=>kkFail(e.message||e,res);
     kw.onmessage=e=>{const m=e.data;
       if(m.k==='prog')kst('Downloading the AI voice… '+Math.round(m.p)+'%');
-      else if(m.k==='ready'){kkState='ready';kst('AI voice ready 🎙');res()}
-      else if(m.k==='audio'){const p=kpend[m.id];delete kpend[m.id];p&&p.res({audio:m.audio,sr:m.sr})}
-      else if(m.k==='err'){if(m.id){const p=kpend[m.id];delete kpend[m.id];p&&p.rej(m.msg)}else kkFail(m.msg,res)}
+      else if(m.k==='ready'){kkState='ready';kst('AI voice ready 🎙');res();prefetchK()}
+      else if(m.k==='audio'){const p=kpend[m.id];delete kpend[m.id];kbusy=false;p&&p.res({audio:m.audio,sr:m.sr});kpump()}
+      else if(m.k==='err'){if(m.id){const p=kpend[m.id];delete kpend[m.id];kbusy=false;if(p){kcache.delete(p.key);p.rej(m.msg)}kpump()}else kkFail(m.msg,res)}
     };
     kw.postMessage({k:'load'});
   }));
 }
-const kgen=text=>new Promise((res,rej)=>{const id=++kid;kpend[id]={res,rej};kw.postMessage({k:'gen',id,text,voice:kkVoice,speed:.95})});
+const splitS=t=>(t.match(/[^.!?]+[.!?]+["”’]*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
+function kget(text,hi){
+  const key=kkVoice+'|'+spd+'|'+text;let e=kcache.get(key);
+  if(e){const i=klo.indexOf(e);if(hi&&i>=0){klo.splice(i,1);khi.push(e)}return e.p}
+  e={key,text};e.p=new Promise((res,rej)=>{e.res=res;e.rej=rej});e.p.catch(()=>{});
+  kcache.set(key,e);(hi?khi:klo).push(e);kpump();return e.p;
+}
+function kpump(){
+  if(kbusy||!kw||kkState!=='ready')return;
+  const e=khi.shift()||klo.shift();if(!e)return;
+  kbusy=true;const id=++kid;kpend[id]=e;
+  kw.postMessage({k:'gen',id,text:e.text,voice:kkVoice,speed:spd});
+}
+const kgen=text=>kget(text,true);
+function prefetchK(){
+  if(!useK||kkState!=='ready')return;
+  const st=(V&&V.story)||(G&&G.story)||'moon',key=[st,kkVoice,spd].join('|');
+  if(pfKey===key)return;pfKey=key;
+  klo.splice(0).forEach(e=>kcache.delete(e.key));
+  const n=(STORIES[st]||STORIES.moon).N,out=[];
+  const add=x=>{if(typeof x==='string')out.push(x);else if(Array.isArray(x))x.forEach(add)};
+  ['welcome','reveal','wolves','seer','doc','cupid','day','vote','spared','tie','dusk','beats','winV','winW'].forEach(k=>add(n[k]));
+  out.forEach(t=>splitS(t).forEach(l=>kget(l,false)));
+}
 function stopK(){try{kSrc&&kSrc.stop()}catch(e){}kSrc=null}
 function playBuf(a){return new Promise(res=>{try{
   kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();
   const b=kac.createBuffer(1,a.audio.length,a.sr);b.copyToChannel(a.audio,0);
-  const s=kac.createBufferSource();s.buffer=b;s.playbackRate.value=.93;
+  const s=kac.createBufferSource();s.buffer=b;s.playbackRate.value=.97;
   const dl=kac.createDelay(1),fb=kac.createGain(),wet=kac.createGain();dl.delayTime.value=.2;fb.gain.value=.28;wet.gain.value=.22;
   s.connect(kac.destination);s.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(kac.destination);
   s.onended=()=>res();kSrc=s;s.start();
@@ -107,13 +132,14 @@ async function speakK(parts,my){
     const a=await nx;if(my!==spk)return;
     nx=i+1<lines.length?kgen(lines[i+1]):null;if(nx)nx.catch(()=>{});
     await playBuf(a);if(my!==spk)return;
-    await sl(/!$/.test(lines[i])?350:600);if(my!==spk)return;
+    await sl(/!$/.test(lines[i])?150:250);if(my!==spk)return;
   }
 }
 const TEST='Moonhollow sleeps, but something stirs in the dark.';
+$('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1.15;ls('ww-spd',e.target.value);prefetchK();speak(TEST)};
 $('vsel').onchange=e=>{
   const val=e.target.value;ls('ww-voice',val);
-  if(val.startsWith('k:')){useK=true;kkVoice=val.slice(2);spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kkLoad().then(()=>{if(kkState==='ready')speak(TEST)})}
+  if(val.startsWith('k:')){useK=true;kkVoice=val.slice(2);spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kkLoad().then(()=>{if(kkState==='ready'){prefetchK();speak(TEST)}})}
   else{useK=false;vObj=voices.find(v=>v.name===val)||vObj;speak(TEST)}
 };
 function speak(t){
@@ -126,8 +152,8 @@ function speak(t){
     const line=parts[i++].trim();if(!line)return next();
     const u=new SpeechSynthesisUtterance(line);
     if(vObj)u.voice=vObj;
-    u.rate=.8+Math.random()*.07;u.pitch=.7+Math.random()*.12;
-    u.onend=()=>setTimeout(next,/!$/.test(line)?450:700);
+    u.rate=(.9+Math.random()*.06)*spd;u.pitch=.7+Math.random()*.12;
+    u.onend=()=>setTimeout(next,/!$/.test(line)?200:320);
     u.onerror=()=>setTimeout(next,150);
     try{speechSynthesis.speak(u)}catch(e){}
   };
@@ -162,7 +188,7 @@ function howl(){
 }
 function aml(){$('am').textContent=amb?'🌙 Ambience on':'🌙 Ambience off'}
 $('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart();setTimeout(howl,1500)}else{clearInterval(howlT);ambNodes&&ambNodes.stop()}};aml();
-function onNarr(v){if(voice)speak(v.narr);if(amb&&v.phase==='wolves')setTimeout(howl,2500)}
+function onNarr(v){prefetchK();if(voice)speak(v.narr);if(amb&&v.phase==='wolves')setTimeout(howl,2500)}
 
 /* ---------- Landing ---------- */
 function landing(msg){
@@ -290,7 +316,7 @@ async function hostGame(){
   peer.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id')hostGame();else status('Network problem ('+e.type+'). Try again, or switch network.')});
   peer.on('open',()=>{
     clearTimeout(to);
-    G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,lovers:null,narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,openVotes:false,lovers:null,narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();
   });
@@ -361,6 +387,7 @@ function engine(force){
   else if(ph==='seer'){const t=got.length?G.acts[got[0]].t:null;G.sr=t?{r,t,w:G.players[t].role==='wolf'}:null;enter('doc')}
   else if(ph==='doc'){G.ds=got.length?G.acts[got[0]].t:null;enter('dawn')}
   else{
+    G.vr={r,rows:Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({name:G.players[k].name,voters:got.filter(i=>G.acts[i].t===k).map(i=>G.players[i].name)})),skipped:ids.filter(i=>!got.includes(i)).map(i=>G.players[i].name)};
     let t;
     if(top.length===1){const p=G.players[top[0]];t=N.hang(p.name,R[p.role].n)+die(top[0])}
     else t=pick(N.tie);
@@ -387,20 +414,20 @@ const Hx={
     const cu=G.cupid&&n>=5?1:0;
     const roles=[...Array(w).fill('wolf'),'seer','doc',...(cu?['cupid']:[]),...Array(n-w-2-cu).fill('vill')].sort(()=>Math.random()-.5);
     ids.forEach((id,i)=>{G.players[id].role=roles[i];G.players[id].alive=true});
-    G.acts={};G.lovers=null;G.round=0;G.phase='reveal';say(N.reveal);
+    G.acts={};G.lovers=null;G.vr=null;G.round=0;G.phase='reveal';say(N.reveal);
   },
   night(){G.round++;G.wt=null;G.ds=null;enter('cupid')},
   vote(){G.phase='vote';say(pick(N.vote))},
   skip(){engine(true);return 1},
   addbot(){if(G.phase!=='lobby'||Object.keys(G.players).length>=20)return;const nm=['Alice','Bram','Cora','Dex','Elsa','Finn','Gus','Hazel'],k=Object.keys(G.players).filter(i=>G.players[i].bot).length;G.players['bot'+(k+1)]={name:'🤖 '+nm[k%nm.length],role:null,alive:true,bot:true}},
-  reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.lovers=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
+  reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.lovers=null;G.vr=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
 };
 
 /* ---------- Views (each player only receives what they may know) ---------- */
 function view(id){
   
   const p=G.players[id],mr=G.phase==='lobby'?null:p.role,a=G.acts[id];
-  return {story:G.story,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,winner:G.winner,host:id==='host',me:id,code,role:mr,alive:p.alive,
+  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(G.phase==='dusk'||G.phase==='end'))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&G.players[a.t]}).map(i=>({from:G.players[i].name,to:G.players[G.acts[i].t].name})):null,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,winner:G.winner,host:id==='host',me:id,code,role:mr,alive:p.alive,
     list:Object.keys(G.players).map(i=>{const q=G.players[i];return {id:i,name:q.name,alive:q.alive,role:(!q.alive||G.phase==='end'||(mr==='wolf'&&q.role==='wolf'))?q.role:null}}),
     cur:a&&a.r===G.round&&a.ph===G.phase?a.t:null,
     sr:mr==='seer'&&G.sr&&G.sr.r===G.round?G.sr:null};
@@ -430,18 +457,20 @@ function render(){
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
   const live=v.list.filter(x=>x.alive),ph=v.phase,role=v.role;
   let h=`<div class="card narr">${esc(v.narr)}</div>`;
+  const vrCard=v.vr?`<div class="card"><b>How the village voted</b><ul>${v.vr.rows.map(r=>`<li><b>${esc(r.name)}</b> (${r.voters.length}): ${r.voters.map(x=>esc(x)).join(', ')}</li>`).join('')}</ul>${v.vr.skipped.length?`<p class="m">Didn’t vote: ${v.vr.skipped.map(x=>esc(x)).join(', ')}</p>`:''}</div>`:'';
+  const liveCard=v.live&&v.live.length?`<div class="card"><b>Votes so far</b><ul>${v.live.map(x=>`<li>${esc(x.from)} → ${esc(x.to)}</li>`).join('')}</ul></div>`:'';
   const cupidP=()=>{const k=v.round+ph;if(selKey!==k){sel2=[];selKey=k}const done=Array.isArray(v.cur),cs=done?v.cur:sel2;return `<div class="card"><p><b>Choose two lovers</b></p><div class="grid">${live.map(x=>`<button class="${cs.includes(x.id)?'sel':''}" data-l="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>${done?'<p class="m">Lovers bound. They have been notified.</p>':`<button class="p full" data-a="bind" ${sel2.length===2?'':'disabled'}>Bind them with your arrow 💘</button>`}</div>`};
   if(ph==='lobby'){
     const link=location.origin+location.pathname+'?r='+v.code;
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
-    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
+    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label><label style="display:block;margin-top:6px"><input type="checkbox" id="ov" ${v.openVotes?'checked':''} style="width:auto;margin-right:8px">Open voting: show votes as they’re cast</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}</li>`).join('')}</ul></div>`;
     h+=v.host?(`<button class="full" data-a="addbot">🤖 Add a practice bot (for testing)</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
     h+=`<div class="card c"><div class="big">${show?R[role].e:'🂠'}</div><h2>${show?R[role].n:'Your secret role'}</h2><p>${show?R[role].d:'Make sure no one is looking.'}</p>${show&&role==='wolf'?`<p>Fellow wolves: ${v.list.filter(x=>x.role==='wolf'&&x.id!==v.me).map(x=>esc(x.name)).join(', ')||'none, you hunt alone'}</p>`:''}<button class="full" data-a="show">${show?'Hide my role':'Tap to reveal'}</button></div>`;
     h+=v.host?`<button class="p full" data-a="night">Everyone ready: begin the night</button>`:`<p class="m c">Waiting for the host to start the night…</p>`;
   }else if(ph==='end'){
-    h+=`<div class="card c"><div class="big">${W2[v.winner][0]}</div><h2>${W2[v.winner][1]}</h2></div><div class="card"><ul>${v.list.map(x=>`<li>${R[x.role]?.e||''} ${esc(x.name)}: ${R[x.role]?.n||''}</li>`).join('')}</ul></div>`;
+    h+=`<div class="card c"><div class="big">${W2[v.winner][0]}</div><h2>${W2[v.winner][1]}</h2></div>${vrCard}<div class="card"><ul>${v.list.map(x=>`<li>${R[x.role]?.e||''} ${esc(x.name)}: ${R[x.role]?.n||''}</li>`).join('')}</ul></div>`;
     if(v.host)h+=`<button class="p full" data-a="reset">Play again</button>`;
   }else{
     if(!v.alive)h+=`<div class="card c"><div class="big">👻</div><p>You are out of the game. Watch in silence and don’t reveal anything.</p></div>`;
@@ -451,6 +480,7 @@ function render(){
     else if(ph==='doc'&&role==='doc')h+=picker(live,'Who will you save?');
     else if(ph==='vote')h+=picker(live.filter(x=>x.id!==v.me),'Cast your vote');
     else if(['cupid','wolves','seer','doc'].includes(ph))h+=`<div class="card c"><div class="big">😴</div><p>Eyes closed. Stay still and quiet.</p></div>`;
+    h+=vrCard+liveCard;
     if(v.lover)h+=`<div class="card">💘 You are in love with <b>${nmOf(v.lover)}</b>. If they die, you die of a broken heart.</div>`;
     if(v.sr)h+=`<div class="card">🔮 Your vision: <b>${nmOf(v.sr.t)}</b> ${v.sr.w?'IS a werewolf!':'is not a werewolf.'}</div>`;
     if(v.host){
@@ -462,7 +492,8 @@ function render(){
   }
   $('app').innerHTML=h;
 }
-$('app').addEventListener('change',e=>{if(e.target.id==='cup'&&isHost&&G.phase==='lobby'){G.cupid=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){N=STORIES[e.target.value].N;G.story=e.target.value;say(pick(N.welcome));push()}});
+$('app').addEventListener('change',e=>{if(e.target.id==='cup'&&isHost&&G.phase==='lobby'){G.cupid=e.target.checked;push();return}
+  if(e.target.id==='ov'&&isHost&&G.phase==='lobby'){G.openVotes=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){N=STORIES[e.target.value].N;G.story=e.target.value;say(pick(N.welcome));push()}});
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t)return act(b.dataset.t);
