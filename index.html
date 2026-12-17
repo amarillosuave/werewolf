@@ -33,7 +33,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
 <label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version: bots + Cupid + smooth AI voice + vote reveal + dark story + occupations + wolf howls</p>
+<p class="m c" id="ver">Game version 1.6</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -479,7 +479,7 @@ const Hx={
   night(){G.round++;G.wt=null;G.ds=null;enter('cupid')},
   vote(){G.phase='vote';say(pick(N.vote))},
   skip(){engine(true);return 1},
-  addbot(){if(G.phase!=='lobby'||Object.keys(G.players).length>=20)return;const nm=['Alice','Bram','Cora','Dex','Elsa','Finn','Gus','Hazel'],k=Object.keys(G.players).filter(i=>G.players[i].bot).length;G.players['bot'+(k+1)]={name:'🤖 '+nm[k%nm.length],role:null,alive:true,bot:true}},
+  addbot(){if(G.phase!=='lobby'||Object.keys(G.players).length>=20)return;const nm=['Alice','Bram','Cora','Dex','Elsa','Finn','Gus','Hazel'],k=Object.keys(G.players).filter(i=>G.players[i].bot).length;G.players['bot'+(k+1)]={name:'🎭 '+nm[k%nm.length],role:null,alive:true,bot:true}},
   reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.lovers=null;G.vr=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
 };
 
@@ -495,19 +495,29 @@ function view(id){
 function push(){
   Object.keys(conns).forEach(i=>{try{conns[i].send({k:'view',v:view(i)})}catch(e){}});
   V=view('host');if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}
-  render();setTimeout(bots,700);
+  render();setTimeout(bots,300);
+}
+let botKey='';
+function botAct(id,key){
+  if(!G||botKey!==key)return;
+  const ph=G.phase,r=G.round,al=Object.keys(G.players).filter(i=>G.players[i].alive),p=G.players[id];
+  if(!p||!p.bot||!p.alive)return;const a=G.acts[id];if(a&&a.r===r&&a.ph===ph)return;
+  let t=null;
+  if(ph==='cupid'){if(p.role==='cupid'){const c=al.slice().sort(()=>Math.random()-.5);t=[c[0],c[1]]}}
+  else{const c=al.filter(x=>valid(id,x));if(c.length)t=pick(c)}
+  if(t&&valid(id,t)){G.acts[id]={r,ph,t};push();engine()}
 }
 function bots(){
   if(!G||!['cupid','wolves','seer','doc','vote'].includes(G.phase))return;
-  let acted=false;const ph=G.phase,r=G.round,al=Object.keys(G.players).filter(i=>G.players[i].alive);
-  for(const id of al){
-    const p=G.players[id];if(!p.bot)continue;const a=G.acts[id];if(a&&a.r===r&&a.ph===ph)continue;
-    let t=null;
-    if(ph==='cupid'){if(p.role==='cupid'){const c=al.slice().sort(()=>Math.random()-.5);t=[c[0],c[1]]}}
-    else{const c=al.filter(x=>valid(id,x));if(c.length)t=pick(c)}
-    if(t&&valid(id,t)){G.acts[id]={r,ph,t};acted=true}
-  }
-  if(acted){push();engine()}
+  const key=G.round+'|'+G.phase+'|'+G.n;if(botKey===key)return;botKey=key;
+  const ph=G.phase,r=G.round;
+  const read=Math.min(45,(G.narr||'').length/12)*1000;
+  const al=Object.keys(G.players).filter(i=>G.players[i].alive&&G.players[i].bot);
+  al.forEach(id=>{
+    const a=G.acts[id];if(a&&a.r===r&&a.ph===ph)return;
+    const d=read+(ph==='vote'?4000+Math.random()*14000:3000+Math.random()*9000);
+    setTimeout(()=>botAct(id,key),d);
+  });
 }
 
 /* ---------- UI ---------- */
@@ -526,7 +536,7 @@ function render(){
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
     h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label><label style="display:block;margin-top:6px"><input type="checkbox" id="ov" ${v.openVotes?'checked':''} style="width:auto;margin-right:8px">Open voting: show votes as they’re cast</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}</li>`).join('')}</ul></div>`;
-    h+=v.host?(`<button class="full" data-a="addbot">🤖 Add a practice bot (for testing)</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
+    h+=v.host?(`<button class="full" data-a="addbot">🎭 Practice mode: add a practice player</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
     h+=`<div class="card c"><div class="big">${show?R[role].e:'🂠'}</div><h2 style="margin-bottom:0">${show?(role==='vill'&&v.occ?v.occ:R[role].n):'Your secret role'}</h2><div class="m" style="margin-bottom:8px">${show?'('+tag(role)+')':''}</div><p>${show?((role==='vill'&&v.occd?v.occd+' ':'')+R[role].d):'Make sure no one is looking.'}</p>${show&&role==='wolf'?`<p>Fellow wolves: ${v.list.filter(x=>x.role==='wolf'&&x.id!==v.me).map(x=>esc(x.name)).join(', ')||'none, you hunt alone'}</p>`:''}<button class="full" data-a="show">${show?'Hide my role':'Tap to reveal'}</button></div>`;
     h+=v.host?`<button class="p full" data-a="night">Everyone ready: begin the night</button>`:`<p class="m c">Waiting for the host to start the night…</p>`;
