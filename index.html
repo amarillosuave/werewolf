@@ -30,19 +30,29 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <body>
 <main>
 <header><h1>🐺 Moonhollow</h1><div><button id="vt"></button> <button id="am"></button></div></header>
-<div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select><p class="m">Tip: voices marked Natural, Premium or Enhanced sound the most human.</p></div>
+<div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound the most human. Pick one and wait for “AI voice ready”. Using a separate laptop as the narrator works best.</p></div>
 <div id="app"></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const R={wolf:{n:'Werewolf',e:'🐺',d:'Each night, hunt with the pack. Don’t get caught.'},seer:{n:'Clairvoyant',e:'🔮',d:'Each night, name a suspect and learn whether they are a werewolf.'},doc:{n:'Doctor',e:'🩺',d:'Each night, protect one person from the wolves. You may protect yourself.'},vill:{n:'Villager',e:'🧑‍🌾',d:'Find the werewolves and vote them out by day.'}};
+const R={wolf:{n:'Werewolf',e:'🐺',d:'Each night, hunt with the pack. Don’t get caught.'},seer:{n:'Clairvoyant',e:'🔮',d:'Each night, name a suspect and learn whether they are a werewolf.'},doc:{n:'Guardian Angel',e:'😇',d:'Each night, watch over one person and shield them from the wolves. You may protect yourself.'},cupid:{n:'Cupid',e:'💘',d:'On the first night, bind two players as lovers with your arrow (you may pick yourself). If one lover dies, the other dies of a broken heart. You win with the village.'},vill:{n:'Villager',e:'🧑‍🌾',d:'Find the werewolves and vote them out by day.'}};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,conn,code='',myName='',pid=ls('ww-pid')||(Math.random().toString(36).slice(2,10));ls('ww-pid',pid);
 
 /* ---------- Narrator voice & ambience ---------- */
 let voices=[],vObj=null,spk=0,ac,amb=false,ambNodes=null,howlT;
+const KOK=[['bm_george','George (British male, deep)'],['bm_fable','Fable (British male, storyteller)'],['bm_lewis','Lewis (British male)'],['bm_daniel','Daniel (British male)'],['bf_emma','Emma (British female)'],['af_heart','Heart (American female, top rated)'],['af_bella','Bella (American female)'],['am_fenrir','Fenrir (American male)'],['am_michael','Michael (American male)']];
+let kk=null,kkState='off',kkVoice='bm_george',useK=false,kSrc=null,kac=null,kw=null,kkP=null,kid=0,kpend={};
+const WK=`import {KokoroTTS} from 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+let tts,q=Promise.resolve();
+const run=async m=>{try{
+ if(m.k==='load'){tts=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p.status==='progress')postMessage({k:'prog',p:p.progress})}});postMessage({k:'ready'})}
+ else{const a=await tts.generate(m.text,{voice:m.voice,speed:m.speed});const f=a.audio.slice();postMessage({k:'audio',id:m.id,audio:f,sr:a.sampling_rate},[f.buffer])}
+}catch(err){postMessage({k:'err',id:m.id,msg:String(err&&err.message||err)})}};
+onmessage=e=>{q=q.then(()=>run(e.data))};`;
+
 function score(v){
   const n=v.name.toLowerCase();let s=0;
   if(!/^en/i.test(v.lang))return -1;
@@ -56,14 +66,61 @@ function score(v){
 }
 function loadVoices(){
   try{voices=speechSynthesis.getVoices().filter(v=>score(v)>=0).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}
-  const saved=ls('ww-voice');vObj=voices.find(v=>v.name===saved)||voices[0]||null;
-  $('vsel').innerHTML=voices.map(v=>`<option value="${esc(v.name)}" ${vObj&&v.name===vObj.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option>Default voice</option>';
+  const saved=ls('ww-voice')||'';
+  if(saved.startsWith('k:')){useK=true;kkVoice=saved.slice(2)}
+  vObj=voices.find(v=>v.name===saved)||voices[0]||null;
+  const ko=KOK.map(([id,l])=>`<option value="k:${id}" ${useK&&kkVoice===id?'selected':''}>🎙 AI voice: ${l}</option>`);
+  const bo=voices.map(v=>`<option value="${esc(v.name)}" ${!useK&&vObj&&v.name===vObj.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`);
+  $('vsel').innerHTML=ko.concat(bo.length?bo:['<option value="" selected>Default browser voice</option>']).join('');
 }
 try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}loadVoices();
-$('vsel').onchange=e=>{vObj=voices.find(v=>v.name===e.target.value)||vObj;if(vObj)ls('ww-voice',vObj.name);speak('Moonhollow sleeps, but something stirs in the dark.')};
+function kst(m){const e=$('kst');if(e)e.textContent=m}
+function kkFail(e,res){console.error(e);kkState='failed';kkP=null;kst('Couldn’t load the AI voice, so the standard voice will be used.');try{kw&&kw.terminate()}catch(x){}kw=null;res&&res()}
+function kkLoad(){
+  return kkP||(kkP=new Promise(res=>{
+    kkState='loading';kst('Loading the AI voice… the first time it downloads once (about 90 MB), so use Wi-Fi.');
+    try{kw=new Worker(URL.createObjectURL(new Blob([WK],{type:'text/javascript'})),{type:'module'})}catch(e){return kkFail(e,res)}
+    kw.onerror=e=>kkFail(e.message||e,res);
+    kw.onmessage=e=>{const m=e.data;
+      if(m.k==='prog')kst('Downloading the AI voice… '+Math.round(m.p)+'%');
+      else if(m.k==='ready'){kkState='ready';kst('AI voice ready 🎙');res()}
+      else if(m.k==='audio'){const p=kpend[m.id];delete kpend[m.id];p&&p.res({audio:m.audio,sr:m.sr})}
+      else if(m.k==='err'){if(m.id){const p=kpend[m.id];delete kpend[m.id];p&&p.rej(m.msg)}else kkFail(m.msg,res)}
+    };
+    kw.postMessage({k:'load'});
+  }));
+}
+const kgen=text=>new Promise((res,rej)=>{const id=++kid;kpend[id]={res,rej};kw.postMessage({k:'gen',id,text,voice:kkVoice,speed:.95})});
+function stopK(){try{kSrc&&kSrc.stop()}catch(e){}kSrc=null}
+function playBuf(a){return new Promise(res=>{try{
+  kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();
+  const b=kac.createBuffer(1,a.audio.length,a.sr);b.copyToChannel(a.audio,0);
+  const s=kac.createBufferSource();s.buffer=b;s.playbackRate.value=.93;
+  const dl=kac.createDelay(1),fb=kac.createGain(),wet=kac.createGain();dl.delayTime.value=.2;fb.gain.value=.28;wet.gain.value=.22;
+  s.connect(kac.destination);s.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(kac.destination);
+  s.onended=()=>res();kSrc=s;s.start();
+}catch(e){res()}})}
+async function speakK(parts,my){
+  const sl=ms=>new Promise(r=>setTimeout(r,ms)),lines=parts.map(x=>x.trim()).filter(Boolean);
+  let nx=lines.length?kgen(lines[0]):null;
+  for(let i=0;i<lines.length;i++){
+    const a=await nx;if(my!==spk)return;
+    nx=i+1<lines.length?kgen(lines[i+1]):null;if(nx)nx.catch(()=>{});
+    await playBuf(a);if(my!==spk)return;
+    await sl(/!$/.test(lines[i])?350:600);if(my!==spk)return;
+  }
+}
+const TEST='Moonhollow sleeps, but something stirs in the dark.';
+$('vsel').onchange=e=>{
+  const val=e.target.value;ls('ww-voice',val);
+  if(val.startsWith('k:')){useK=true;kkVoice=val.slice(2);spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kkLoad().then(()=>{if(kkState==='ready')speak(TEST)})}
+  else{useK=false;vObj=voices.find(v=>v.name===val)||vObj;speak(TEST)}
+};
 function speak(t){
   try{speechSynthesis.cancel()}catch(e){}
   const my=++spk,parts=t.match(/[^.!?]+[.!?]+["”’]*|[^.!?]+$/g)||[t];let i=0;
+  stopK();if(useK&&kkState==='off')kkLoad();
+  if(useK&&kkState==='ready'){speakK(parts,my).catch(e=>{console.error(e);kkState='failed';kst('The AI voice stopped working, so the standard voice is used.');speak(t)});return}
   const next=()=>{
     if(my!==spk||i>=parts.length)return;
     const line=parts[i++].trim();if(!line)return next();
@@ -77,7 +134,7 @@ function speak(t){
   setTimeout(next,150);
 }
 function vtl(){$('vt').textContent=voice?'🔊 Narrator on':'🔈 Narrator off';$('vs').style.display=voice?'block':'none'}
-$('vt').onclick=()=>{voice=!voice;vtl();if(voice&&V)speak(V.narr);else{spk++;try{speechSynthesis.cancel()}catch(e){}}};vtl();
+$('vt').onclick=()=>{voice=!voice;vtl();if(voice){kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();if(useK)kkLoad()}if(voice&&V)speak(V.narr);else{spk++;stopK();try{speechSynthesis.cancel()}catch(e){}}};vtl();
 function ambStart(){
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   const m=ac.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.07,ac.currentTime+3);m.connect(ac.destination);
@@ -121,7 +178,7 @@ function landing(msg){
 landing();
 
 /* ---------- The Narrator’s script (add your own lines to any list!) ---------- */
-const N={
+const N0={
  welcome:[`Welcome to Moonhollow, population: dwindling. Pull up a stool at the Drooping Tankard, where the ale is warm, the gossip is hotter, and someone at this table is definitely not who they claim to be.`,
   `Gather round, you gorgeous disasters. Moonhollow has a fine harvest, a dreadful reputation, and at least one resident who bites on the first date.`],
  reveal:`The Tankard empties and the village staggers to bed, some alone, some very much not. Glance at your phone in secret and learn what you truly are. Guard it well. Lies spoil faster than milk.`,
@@ -129,13 +186,13 @@ const N={
   `The moon swells, round and smug, and the village tucks in. Eyes shut, every last one of you, and no peeking. Werewolves, rise. The hunt is on, and so is your appetite.`],
  seer:[`The wolves slink back to their dens, chops still wet. Clairvoyant, open your eyes. Your crystal ball is foggy and faintly sticky. Point at the one you suspect is howling at the moon.`,
   `Werewolves, go back to sleep, and wipe your chins. Clairvoyant, the spirits are chatty tonight, mostly about your neighbors’ bedrooms. Point at your prime suspect.`],
- doc:[`The vision fades, leaving the Clairvoyant with a headache and a faint smell of cabbage. Doctor, wake up, flex those steady hands, and choose who you will keep alive tonight.`,
-  `Clairvoyant, back to bed. Doctor, rise and shine. Your leeches are restless and your bag is full of questionable ointments. Choose who gets saved.`],
+ doc:[`The vision fades, leaving the Clairvoyant with a headache and a faint smell of cabbage. Guardian Angel, spread your wings and choose who you will watch over tonight.`,
+  `Clairvoyant, back to bed. Guardian Angel, descend from the rafters, dust off your halo and your slightly crooked wings, and choose who gets saved.`],
  dead:(n,r)=>pick([
   `The sun rises, and a scream splits the square. ${n} lies dead by the well, shirt on backwards, wearing a look of deep regret. They were a ${r}. The village falls silent, then immediately starts gossiping about what they were doing out there.`,
   `Brother Aldous stumbles out of the haystack, adjusting his robes, and finds ${n} torn apart behind the barn. A ${r}, taken in their prime. The wolves, as always, have terrible manners.`,
   `The rooster crows once, then stops, for it has seen ${n}. Found behind the bakery, very dead and very much not rising. They were a ${r}. The baker weeps, mostly for the lost sales.`]),
- spared:[`The sun rises and, wonder of wonders, everyone is alive. Either the Doctor worked miracles, or the wolves were too busy admiring themselves in the pond. Several villagers look suspiciously well rested.`,
+ spared:[`The sun rises and, wonder of wonders, everyone is alive. Either the Guardian Angel worked a miracle, or the wolves were too busy admiring themselves in the pond. Several villagers look suspiciously well rested.`,
   `Dawn breaks on a village with no corpses. Widow Pettigrew has no explanation for the scratches on her door, or for the smile.`],
  day:[`Villagers, wake up and stretch. Fingers point, eyebrows rise, and every neighbor suddenly looks guilty. Talk it over, accuse freely, and remember: the wolf is the one sweating.`,
   `Rub your eyes, villagers, and check who is missing, who is blushing, and who has a suspicious amount of hair on their knuckles. Discuss.`],
@@ -152,6 +209,69 @@ const N={
  winW:[`The wolves outnumber you now. Doors splinter, lanterns die, and a long, satisfied howl rolls across the hills. Moonhollow belongs to the pack, and the pack is feeling frisky. The werewolves win!`]
 };
 
+N0.beats=[`A cold wind rattles the shutters, and somewhere in the woods, something howls back.`,`The baker swears the dough rose by itself last night. Nobody is brave enough to ask why.`,`The church bell rang at midnight with no one near it. The village starts to look at each other differently.`];
+const STORIES={
+ moon:{name:'Moonhollow: the classic village',blurb:'A cursed village, a grim tavern and a very guilty goat.',N:N0},
+ pirate:{name:'The Salty Siren: pirate ship',blurb:'Rum, plank-walking and a hot tub on deck.',N:{
+  welcome:[`Ahoy, ye scurvy lot! Welcome aboard the Salty Siren, finest ship on the seven seas and the only one with a hot tub. The rum is flowing, the sails are full, and one of ye is a werewolf with a craving for first mates.`],
+  reveal:`The crew staggers below deck, swaying from rum and poor decisions. Peek at yer phone in secret and learn what ye truly be. Loose lips sink ships, and so do wolves.`,
+  wolves:[`Night falls on the Salty Siren. The lanterns swing, the timbers creak, and the bosun is definitely not alone in his hammock. Everyone, close yer eyes. Werewolves, wake up, bare yer fangs, and quietly pick tonight’s supper.`],
+  seer:[`The wolves slink back to the bilge, licking their whiskers. Clairvoyant, open yer eyes. The ship’s fortune teller squints into a rum-soaked crystal ball. Point at the one ye think howls at the moon.`],
+  doc:[`The vision fades. Guardian Angel, wake up, shake the rum from yer halo, flutter yer tattered wings, and choose who ye’ll keep alive tonight.`],
+  dead:(n,r)=>pick([`The sun rises over the waves and a scream rings across the deck. ${n} is found dead in the crow’s nest, boots missing and seaweed round their neck. They were a ${r}. The parrot says nothing, but it saw everything.`,`Dawn breaks, and the cook finds ${n} floating by the stern, torn to ribbons and smelling faintly of perfume. A ${r}, taken before their time. The crew drinks to their memory, mostly because they owed them money.`]),
+  spared:[`The sun rises and every sailor lives. The Guardian Angel’s blessing worked miracles, or the wolves were too seasick to hunt. Several of the crew look suspiciously well rested.`],
+  day:[`All hands on deck! Stretch yer legs, count the crew, and look for the one with fur on their knuckles. Talk it over, ye salty dogs, and point yer fingers freely.`],
+  vote:[`The plank is greased and the crew is thirsty for justice. Point at the one ye think be a werewolf, and cast yer vote.`],
+  hang:(n,r)=>`The crew has spoken. ${n} is marched to the plank with a cutlass at their back. A splash, a gurgle, and one very guilty-looking seagull. They were a ${r}.`,
+  tie:[`The crew be split like a rotten barrel. No one walks the plank today, and the plank sulks, wanting a swim.`],
+  dusk:[`The sun sinks into the sea like a drunken sailor. Hatches are bolted, lanterns snuffed, and a few of the crew decide tonight is a fine night for sharing a hammock. Off to yer bunks.`],
+  winV:[`The last wolf is gone! The crew cheers, the rum cask is tapped, and the Salty Siren sails on with half the crew making poor choices in the hot tub. The villagers win!`],
+  winW:[`The wolves outnumber the crew. The ship drifts, the sails sag, and a long howl rolls across the waves. The Salty Siren belongs to the pack, and the pack is feeling frisky. The werewolves win!`],
+  beats:[`Out on the horizon, a ghostly ship drifts past, and someone swears its captain winked.`,`The rum is running low and tempers run high. The parrot has started repeating suspicious things.`,`A storm rolls in. Thunder cracks, and yer shipmates look far more dangerous by lightning.`]}},
+ space:{name:'Moon Base Lupus: space station',blurb:'Zero gravity, a suspicious AI and a hot tub module.',N:{
+  welcome:[`Greetings, crew of Moon Base Lupus, the loneliest outpost in the galaxy and the only one with a hot-tub module. Oxygen is plentiful, snacks are limited, and one of you is a werewolf with a serious appetite for astronauts.`],
+  reveal:`The airlock seals and the crew drifts to their bunks, zero gravity, zero shame. Check your device in secret and learn your true identity. In space, no one can hear you lie.`,
+  wolves:[`The base lights dim to night cycle. The station hums, the airlocks hiss, and someone in Module C is definitely not sleeping alone. All crew, close your eyes. Werewolves, wake up and silently select tonight’s snack.`],
+  seer:[`The wolves creep back to their bunks, drooling quietly. Clairvoyant, open your eyes. The station psychic scans the cosmic static. Point at the one you suspect is howling at Earth.`],
+  doc:[`The signal fades. Guardian Angel, power up your halo, ignore the suspicious stains on your wings, and choose who you will keep alive tonight.`],
+  dead:(n,r)=>pick([`The morning cycle begins and an alarm blares. ${n} is found dead in the airlock, torn to pieces and wearing only one sock. They were a ${r}. The station AI says it saw nothing, which is exactly what a guilty AI would say.`,`The crew finds ${n} floating in the cargo bay, very dead and strangely fluffy. A ${r}, gone before the coffee. The station mourns, mostly because they had the good snacks.`]),
+  spared:[`The morning cycle begins and every crew member is alive. Either the Guardian Angel worked miracles, or the wolves were distracted by the zero-gravity hot tub. Several astronauts look suspiciously relaxed.`],
+  day:[`Rise and shine, astronauts. Check the roll call, stare at your crewmates, and look for any hair growing where it shouldn’t. Talk it over.`],
+  vote:[`The airlock is primed and the crew is anxious. Point at the one you believe is a werewolf, and cast your vote.`],
+  hang:(n,r)=>`The crew has spoken. ${n} is escorted to the airlock. A hiss, a whoosh, and a very quiet departure into the void. They were a ${r}. The station AI plays sad music.`,
+  tie:[`The crew cannot agree. Votes float in all directions like loose bolts. No one is spaced today, and the airlock sulks quietly.`],
+  dusk:[`The station dims into night cycle. Doors lock, engines hum, and a few crew decide tonight is perfect for a private zero-gravity workout. Off to your bunks.`],
+  winV:[`The last wolf is gone. The crew cheers, the snack pods open, and the zero-gravity hot tub fills with questionable decisions. Moon Base Lupus is safe. The villagers win!`],
+  winW:[`The wolves outnumber the crew. Alarms wail, lights flicker, and a long howl echoes through the empty corridors. Moon Base Lupus belongs to the pack, and the pack is feeling frisky. The werewolves win!`],
+  beats:[`A flicker of static crosses the comms, and for a second, a voice laughs.`,`Oxygen drops a notch and nerves fray. Someone has been licking the windows.`,`The base shudders. Outside, something large drifts past the viewport, and it looks hungry.`]}},
+ ski:{name:'Chateau Frostbite: Alpine ski lodge',blurb:'Mulled wine, a hot tub and a very snowed-in guest list.',N:{
+  welcome:[`Welcome to Chateau Frostbite, the snowiest, steamiest ski lodge in the Alps. The fire is crackling, the hot tub is bubbling, the mulled wine is flowing, and one of you is a werewolf with a taste for ski instructors.`],
+  reveal:`The lodge settles into a cozy hush. Guests slip off to their rooms, some alone, some very much not. Peek at your phone in secret and learn who you truly are. Secrets here are warmer than the sheets.`,
+  wolves:[`Night falls on the lodge. The snow thickens, the fire dies, and room twelve is making noises it shouldn’t. Everyone, close your eyes. Werewolves, wake up, shake off the frost, and silently choose tonight’s après-ski snack.`],
+  seer:[`The wolves slink back to their rooms, licking their lips. Clairvoyant, open your eyes. The lodge’s resident psychic stares into the mulled wine. Point at the one you suspect is howling at the moon.`],
+  doc:[`The vision fades. Guardian Angel, wake up, fluff your wings, grab your emergency brandy, and choose who you will save tonight.`],
+  dead:(n,r)=>pick([`Morning breaks over the Alps, and a scream rattles the chandeliers. ${n} is found dead in the hot tub, still wearing a single sock. They were a ${r}. The concierge adds a cleaning fee.`,`The ski patrol finds ${n} face-down in a snowdrift, wearing one mitten and a look of terrible surprise. A ${r}, torn apart. The lodge mourns, then immediately argues over who gets their room.`]),
+  spared:[`Morning breaks and everyone is alive. The Guardian Angel’s blessing kept everyone safe, or the wolves were too busy in the sauna. Several guests are glowing, and nobody is explaining why.`],
+  day:[`Rise and shine, darlings. Warm your hands, count your fellow guests, and look for the one with fur on their ankles. Talk it over.`],
+  vote:[`The fire is roaring, the pitchforks have been swapped for ski poles, and the guests are restless. Point at the one you believe is a werewolf, and cast your vote.`],
+  hang:(n,r)=>`The guests have spoken. ${n} is marched to the top of the black diamond slope and given a gentle shove. A long scream, a distant crash, and a polite round of applause. They were a ${r}.`,
+  tie:[`The guests cannot agree. Votes fly like snowballs. No one is shoved down the slope today, and the slope looks disappointed.`],
+  dusk:[`The sun sinks behind the peaks. Fires are lit, doors are locked, and a few guests decide tonight is a fine night to share a fur blanket. Off to your rooms.`],
+  winV:[`The last wolf is gone. The guests cheer, the champagne pops, and the hot tub fills with questionable decisions. Chateau Frostbite is safe. The villagers win!`],
+  winW:[`The wolves outnumber the guests. The lights flicker, the windows frost, and a long howl rolls across the snowy peaks. Chateau Frostbite belongs to the pack, and the pack is feeling frisky. The werewolves win!`],
+  beats:[`A blizzard seals the mountain road, and the phones lose signal. Nobody is leaving.`,`Someone’s fur coat was found shredded in the laundry. Nobody claims it.`,`The wine cellar door is open, and a trail of muddy paw prints leads inside.`]}}
+};
+let N=N0;
+
+STORIES.moon.N.cupid=[`Everyone, close your eyes. Before the wolves stir, love stirs first. Cupid, wake up, flutter your wings, and point your arrow at two villagers who deserve each other. Lovers, peek at your phones to see who you are stuck with.`];
+STORIES.pirate.N.cupid=[`Everyone, close yer eyes. Before the wolves prowl, love prowls first. Cupid, wake up, string yer bow, and aim at two sailors who deserve each other. Lovers, peek at yer phones and see who ye be bound to.`];
+STORIES.space.N.cupid=[`All crew, close your eyes. Before the wolves stir, the station’s love protocol boots up. Cupid, wake up, charge your arrow, and choose two crew members to bind. Lovers, check your devices to see who you are stuck with.`];
+STORIES.ski.N.cupid=[`Everyone, close your eyes. Before the wolves prowl, love is in the thin mountain air. Cupid, wake up, string your arrow, and pierce two guests with passion. Lovers, glance at your phones to see who you will be sharing a fur blanket with.`];
+const HEART=[(n,r)=>`${n}, the lover, takes one look at the body, clutches their chest, and dies of a broken heart. They were a ${r}. Romeo and Juliet would be proud.`,(n,r)=>`The loss is too great. ${n} sighs dramatically, collapses, and follows their beloved into the grave. A ${r}, taken by love itself.`];
+const WINL=[`The place falls silent, save for two beating hearts. Against every rule and every fang, love conquers all. The lovers win, and have already left for a long walk.`];
+const W2={village:['🌅','The village wins!'],wolves:['🌕','The werewolves win!'],lovers:['💘','The lovers win!']};
+let sel2=[],selKey='';
+
 /* ---------- Network ---------- */
 function status(m){let e=$('st');if(!e){$('app').insertAdjacentHTML('afterbegin','<p id="st" class="m c"></p>');e=$('st')}e.textContent=m}
 function ensurePeer(){
@@ -161,7 +281,7 @@ function ensurePeer(){
 }
 const LIBFAIL='Couldn’t load the networking library. Check your internet connection or ad blocker and try again.';
 async function hostGame(){
-  isHost=true;status('Setting up your room…');
+  isHost=true;N=N0;status('Setting up your room…');
   try{await ensurePeer()}catch(e){status(LIBFAIL);return}
   const L='ABCDEFGHJKMNPQRSTUVWXYZ';code=Array.from({length:4},()=>pick(L)).join('');
   if(peer)peer.destroy();
@@ -170,7 +290,7 @@ async function hostGame(){
   peer.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id')hostGame();else status('Network problem ('+e.type+'). Try again, or switch network.')});
   peer.on('open',()=>{
     clearTimeout(to);
-    G={phase:'lobby',round:0,n:1,narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,lovers:null,narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();
   });
@@ -196,9 +316,19 @@ function act(t){isHost?handle({k:'act',t},{pid:'host'}):conn&&conn.send({k:'act'
 const al=()=>Object.keys(G.players).filter(i=>G.players[i].alive);
 const of=r=>al().filter(i=>G.players[i].role===r);
 const say=t=>{G.narr=t;G.n++};
-const endLine=w=>pick(N[w==='village'?'winV':'winW']);
-function win(){const w=of('wolf').length;return !w?'village':w>=al().length-w?'wolves':null}
+const endLine=w=>w==='lovers'?pick(WINL):pick(N[w==='village'?'winV':'winW']);
+function die(id){
+  G.players[id].alive=false;const L=G.lovers;
+  if(L&&L.includes(id)){const o=L.find(x=>x!==id),q=G.players[o];if(q&&q.alive){q.alive=false;return ' '+pick(HEART)(q.name,R[q.role].n)}}
+  return '';
+}
+function win(){
+  const a=al(),w=of('wolf').length,L=G.lovers;
+  if(L&&a.length===2&&a.includes(L[0])&&a.includes(L[1])&&(G.players[L[0]].role==='wolf')!==(G.players[L[1]].role==='wolf'))return 'lovers';
+  return !w?'village':w>=a.length-w?'wolves':null;
+}
 function enter(ph){
+  if(ph==='cupid'&&!(G.round===1&&of('cupid').length))ph='wolves';
   if(ph==='seer'&&!of('seer').length)ph='doc';
   if(ph==='doc'&&!of('doc').length)ph='dawn';
   if(ph==='dawn')return dawn();
@@ -207,29 +337,32 @@ function enter(ph){
 }
 function dawn(){
   const v=G.wt&&G.wt!==G.ds?G.wt:null;let t;
-  if(v){const p=G.players[v];p.alive=false;t=N.dead(p.name,R[p.role].n)}
+  if(v){const p=G.players[v];t=N.dead(p.name,R[p.role].n)+die(v)}
   else t=pick(N.spared);
   const w=win();
-  if(w){G.phase='end';G.winner=w;say(t+' '+endLine(w))}else{G.phase='dawn';say(t+' '+pick(N.day))}
+  if(w){G.phase='end';G.winner=w;say(t+' '+endLine(w))}else{G.phase='dawn';say(t+(N.beats&&N.beats[G.round-1]?' '+N.beats[G.round-1]:'')+' '+pick(N.day))}
 }
 function valid(id,t){
-  const p=G.players[id],q=G.players[t];if(!p||!q||!p.alive||!q.alive)return false;
+  const p=G.players[id];if(!p||!p.alive)return false;
+  if(G.phase==='cupid')return p.role==='cupid'&&Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(x=>G.players[x]&&G.players[x].alive);
+  const q=G.players[t];if(!q||!q.alive)return false;
   const ph=G.phase;
   return ph==='wolves'?p.role==='wolf'&&q.role!=='wolf':ph==='seer'?p.role==='seer'&&t!==id:ph==='doc'?p.role==='doc':ph==='vote'?t!==id:false;
 }
 function engine(force){
-  const ph=G.phase,r=G.round;if(!['wolves','seer','doc','vote'].includes(ph))return;
-  const ids=ph==='wolves'?of('wolf'):ph==='seer'?of('seer'):ph==='doc'?of('doc'):al();
+  const ph=G.phase,r=G.round;if(!['cupid','wolves','seer','doc','vote'].includes(ph))return;
+  const ids=ph==='cupid'?of('cupid'):ph==='wolves'?of('wolf'):ph==='seer'?of('seer'):ph==='doc'?of('doc'):al();
   const got=ids.filter(i=>{const a=G.acts[i];return a&&a.r===r&&a.ph===ph&&valid(i,a.t)});
   if(!force&&got.length<ids.length)return;
   const c={};got.forEach(i=>c[G.acts[i].t]=(c[G.acts[i].t]||0)+1);
   const mx=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===mx);
-  if(ph==='wolves'){G.wt=top.length?pick(top):null;G.ds=null;enter('seer')}
+  if(ph==='cupid'){G.lovers=got.length?G.acts[got[0]].t:null;enter('wolves')}
+  else if(ph==='wolves'){G.wt=top.length?pick(top):null;G.ds=null;enter('seer')}
   else if(ph==='seer'){const t=got.length?G.acts[got[0]].t:null;G.sr=t?{r,t,w:G.players[t].role==='wolf'}:null;enter('doc')}
   else if(ph==='doc'){G.ds=got.length?G.acts[got[0]].t:null;enter('dawn')}
   else{
     let t;
-    if(top.length===1){const p=G.players[top[0]];p.alive=false;t=N.hang(p.name,R[p.role].n)}
+    if(top.length===1){const p=G.players[top[0]];t=N.hang(p.name,R[p.role].n)+die(top[0])}
     else t=pick(N.tie);
     const w=win();
     if(w){G.phase='end';G.winner=w;say(t+' '+endLine(w))}else{G.phase='dusk';say(t+' '+pick(N.dusk))}
@@ -251,20 +384,22 @@ function handle(m,c){
 const Hx={
   start(){
     const ids=Object.keys(G.players),n=ids.length,w=n>=11?3:n>=7?2:1;
-    const roles=[...Array(w).fill('wolf'),'seer','doc',...Array(n-w-2).fill('vill')].sort(()=>Math.random()-.5);
+    const cu=G.cupid&&n>=5?1:0;
+    const roles=[...Array(w).fill('wolf'),'seer','doc',...(cu?['cupid']:[]),...Array(n-w-2-cu).fill('vill')].sort(()=>Math.random()-.5);
     ids.forEach((id,i)=>{G.players[id].role=roles[i];G.players[id].alive=true});
-    G.acts={};G.round=0;G.phase='reveal';say(N.reveal);
+    G.acts={};G.lovers=null;G.round=0;G.phase='reveal';say(N.reveal);
   },
-  night(){G.round++;G.wt=null;G.ds=null;enter('wolves')},
+  night(){G.round++;G.wt=null;G.ds=null;enter('cupid')},
   vote(){G.phase='vote';say(pick(N.vote))},
   skip(){engine(true);return 1},
-  reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
+  reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.lovers=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
 };
 
 /* ---------- Views (each player only receives what they may know) ---------- */
 function view(id){
+  
   const p=G.players[id],mr=G.phase==='lobby'?null:p.role,a=G.acts[id];
-  return {phase:G.phase,round:G.round,n:G.n,narr:G.narr,winner:G.winner,host:id==='host',me:id,code,role:mr,alive:p.alive,
+  return {story:G.story,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,winner:G.winner,host:id==='host',me:id,code,role:mr,alive:p.alive,
     list:Object.keys(G.players).map(i=>{const q=G.players[i];return {id:i,name:q.name,alive:q.alive,role:(!q.alive||G.phase==='end'||(mr==='wolf'&&q.role==='wolf'))?q.role:null}}),
     cur:a&&a.r===G.round&&a.ph===G.phase?a.t:null,
     sr:mr==='seer'&&G.sr&&G.sr.r===G.round?G.sr:null};
@@ -282,39 +417,46 @@ function render(){
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
   const live=v.list.filter(x=>x.alive),ph=v.phase,role=v.role;
   let h=`<div class="card narr">${esc(v.narr)}</div>`;
+  const cupidP=()=>{const k=v.round+ph;if(selKey!==k){sel2=[];selKey=k}const done=Array.isArray(v.cur),cs=done?v.cur:sel2;return `<div class="card"><p><b>Choose two lovers</b></p><div class="grid">${live.map(x=>`<button class="${cs.includes(x.id)?'sel':''}" data-l="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>${done?'<p class="m">Lovers bound. They have been notified.</p>':`<button class="p full" data-a="bind" ${sel2.length===2?'':'disabled'}>Bind them with your arrow 💘</button>`}</div>`};
   if(ph==='lobby'){
     const link=location.origin+location.pathname+'?r='+v.code;
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
+    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}</li>`).join('')}</ul></div>`;
     h+=v.host?(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
     h+=`<div class="card c"><div class="big">${show?R[role].e:'🂠'}</div><h2>${show?R[role].n:'Your secret role'}</h2><p>${show?R[role].d:'Make sure no one is looking.'}</p>${show&&role==='wolf'?`<p>Fellow wolves: ${v.list.filter(x=>x.role==='wolf'&&x.id!==v.me).map(x=>esc(x.name)).join(', ')||'none, you hunt alone'}</p>`:''}<button class="full" data-a="show">${show?'Hide my role':'Tap to reveal'}</button></div>`;
     h+=v.host?`<button class="p full" data-a="night">Everyone ready: begin the night</button>`:`<p class="m c">Waiting for the host to start the night…</p>`;
   }else if(ph==='end'){
-    h+=`<div class="card c"><div class="big">${v.winner==='village'?'🌅':'🌕'}</div><h2>${v.winner==='village'?'The village wins!':'The werewolves win!'}</h2></div><div class="card"><ul>${v.list.map(x=>`<li>${R[x.role]?.e||''} ${esc(x.name)}: ${R[x.role]?.n||''}</li>`).join('')}</ul></div>`;
+    h+=`<div class="card c"><div class="big">${W2[v.winner][0]}</div><h2>${W2[v.winner][1]}</h2></div><div class="card"><ul>${v.list.map(x=>`<li>${R[x.role]?.e||''} ${esc(x.name)}: ${R[x.role]?.n||''}</li>`).join('')}</ul></div>`;
     if(v.host)h+=`<button class="p full" data-a="reset">Play again</button>`;
   }else{
     if(!v.alive)h+=`<div class="card c"><div class="big">👻</div><p>You are out of the game. Watch in silence and don’t reveal anything.</p></div>`;
+    else if(ph==='cupid'&&role==='cupid')h+=cupidP();
     else if(ph==='wolves'&&role==='wolf')h+=picker(live.filter(x=>x.role!=='wolf'),'Choose tonight’s victim');
     else if(ph==='seer'&&role==='seer')h+=picker(live.filter(x=>x.id!==v.me),'Who do you think is a werewolf?');
     else if(ph==='doc'&&role==='doc')h+=picker(live,'Who will you save?');
     else if(ph==='vote')h+=picker(live.filter(x=>x.id!==v.me),'Cast your vote');
-    else if(['wolves','seer','doc'].includes(ph))h+=`<div class="card c"><div class="big">😴</div><p>Eyes closed. Stay still and quiet.</p></div>`;
+    else if(['cupid','wolves','seer','doc'].includes(ph))h+=`<div class="card c"><div class="big">😴</div><p>Eyes closed. Stay still and quiet.</p></div>`;
+    if(v.lover)h+=`<div class="card">💘 You are in love with <b>${nmOf(v.lover)}</b>. If they die, you die of a broken heart.</div>`;
     if(v.sr)h+=`<div class="card">🔮 Your vision: <b>${nmOf(v.sr.t)}</b> ${v.sr.w?'IS a werewolf!':'is not a werewolf.'}</div>`;
     if(v.host){
       if(ph==='dawn')h+=`<button class="p full" data-a="vote">Start the vote</button>`;
       if(ph==='dusk')h+=`<button class="p full" data-a="night">Let the night fall</button>`;
-      if(['wolves','seer','doc','vote'].includes(ph))h+=`<button class="full" data-a="skip">Skip waiting for slow players</button>`;
+      if(['cupid','wolves','seer','doc','vote'].includes(ph))h+=`<button class="full" data-a="skip">Skip waiting for slow players</button>`;
     }else if(['dawn','dusk'].includes(ph))h+=`<p class="m c">Discuss with the village. The host will move things along.</p>`;
-    h+=`<div class="card"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+R[x.role].n+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.me?' (you)':''}</li>`).join('')}</ul></div>`;
+    h+=`<div class="card"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+R[x.role].n+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover?' 💘':''}${x.id===v.me?' (you)':''}</li>`).join('')}</ul></div>`;
   }
   $('app').innerHTML=h;
 }
+$('app').addEventListener('change',e=>{if(e.target.id==='cup'&&isHost&&G.phase==='lobby'){G.cupid=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){N=STORIES[e.target.value].N;G.story=e.target.value;say(pick(N.welcome));push()}});
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.t)return act(b.dataset.t);
+  if(b.dataset.l){const id=b.dataset.l,i=sel2.indexOf(id);if(i>=0)sel2.splice(i,1);else if(sel2.length<2)sel2.push(id);render();return}
   const a=b.dataset.a;
   if(a==='show'){show=!show;render()}
+  else if(a==='bind'){if(sel2.length===2)act(sel2.slice())}
   else if(a==='copy'){try{navigator.clipboard.writeText(b.dataset.l);b.textContent='Copied!'}catch(x){b.textContent=b.dataset.l}}
   else if(Hx[a]){if(!Hx[a]())push()}
 });
