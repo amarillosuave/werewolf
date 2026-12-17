@@ -39,7 +39,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const R={wolf:{n:'Werewolf',e:'🐺',d:'Each night, hunt with the pack. Don’t get caught.'},seer:{n:'Clairvoyant',e:'🔮',d:'Each night, name a suspect and learn whether they are a werewolf.'},doc:{n:'Guardian Angel',e:'😇',d:'Each night, watch over one person and shield them from the wolves. You may protect yourself.'},cupid:{n:'Cupid',e:'💘',d:'On the first night, bind two players as lovers with your arrow (you may pick yourself). If one lover dies, the other dies of a broken heart. You win with the village.'},vill:{n:'Villager',e:'🧑‍🌾',d:'Find the werewolves and vote them out by day.'}};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
-let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,conn,code='',myName='',pid=ls('ww-pid')||(Math.random().toString(36).slice(2,10));ls('ww-pid',pid);
+let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,conn,code='',myName='',pid=(()=>{try{let q=sessionStorage.getItem('ww-pid');if(!q){q=Math.random().toString(36).slice(2,10);sessionStorage.setItem('ww-pid',q)}return q}catch(e){return Math.random().toString(36).slice(2,10)}})();
 
 /* ---------- Narrator voice & ambience ---------- */
 let voices=[],vObj=null,spk=0,ac,amb=false,ambNodes=null,howlT;
@@ -392,6 +392,7 @@ const Hx={
   night(){G.round++;G.wt=null;G.ds=null;enter('cupid')},
   vote(){G.phase='vote';say(pick(N.vote))},
   skip(){engine(true);return 1},
+  addbot(){if(G.phase!=='lobby'||Object.keys(G.players).length>=20)return;const nm=['Alice','Bram','Cora','Dex','Elsa','Finn','Gus','Hazel'],k=Object.keys(G.players).filter(i=>G.players[i].bot).length;G.players['bot'+(k+1)]={name:'🤖 '+nm[k%nm.length],role:null,alive:true,bot:true}},
   reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.lovers=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
 };
 
@@ -407,7 +408,19 @@ function view(id){
 function push(){
   Object.keys(conns).forEach(i=>{try{conns[i].send({k:'view',v:view(i)})}catch(e){}});
   V=view('host');if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}
-  render();
+  render();setTimeout(bots,700);
+}
+function bots(){
+  if(!G||!['cupid','wolves','seer','doc','vote'].includes(G.phase))return;
+  let acted=false;const ph=G.phase,r=G.round,al=Object.keys(G.players).filter(i=>G.players[i].alive);
+  for(const id of al){
+    const p=G.players[id];if(!p.bot)continue;const a=G.acts[id];if(a&&a.r===r&&a.ph===ph)continue;
+    let t=null;
+    if(ph==='cupid'){if(p.role==='cupid'){const c=al.slice().sort(()=>Math.random()-.5);t=[c[0],c[1]]}}
+    else{const c=al.filter(x=>valid(id,x));if(c.length)t=pick(c)}
+    if(t&&valid(id,t)){G.acts[id]={r,ph,t};acted=true}
+  }
+  if(acted){push();engine()}
 }
 
 /* ---------- UI ---------- */
@@ -423,7 +436,7 @@ function render(){
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
     h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}</li>`).join('')}</ul></div>`;
-    h+=v.host?(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
+    h+=v.host?(`<button class="full" data-a="addbot">🤖 Add a practice bot (for testing)</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
     h+=`<div class="card c"><div class="big">${show?R[role].e:'🂠'}</div><h2>${show?R[role].n:'Your secret role'}</h2><p>${show?R[role].d:'Make sure no one is looking.'}</p>${show&&role==='wolf'?`<p>Fellow wolves: ${v.list.filter(x=>x.role==='wolf'&&x.id!==v.me).map(x=>esc(x.name)).join(', ')||'none, you hunt alone'}</p>`:''}<button class="full" data-a="show">${show?'Hide my role':'Tap to reveal'}</button></div>`;
     h+=v.host?`<button class="p full" data-a="night">Everyone ready: begin the night</button>`:`<p class="m c">Waiting for the host to start the night…</p>`;
