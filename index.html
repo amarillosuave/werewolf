@@ -33,7 +33,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
 <label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.6</p>
+<p class="m c" id="ver">Game version 1.7.1</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -44,6 +44,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorag
 let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,conn,code='',myName='',pid=(()=>{try{let q=sessionStorage.getItem('ww-pid');if(!q){q=Math.random().toString(36).slice(2,10);sessionStorage.setItem('ww-pid',q)}return q}catch(e){return Math.random().toString(36).slice(2,10)}})();
 
 /* ---------- Narrator voice & ambience ---------- */
+let useC=false,usePre=false,cLive=false;
 let voices=[],vObj=null,spk=0,ac,amb=false,ambNodes=null,howlT;
 const KOK=[['bm_george','George (British male, deep)'],['bm_fable','Fable (British male, storyteller)'],['bm_lewis','Lewis (British male)'],['bm_daniel','Daniel (British male)'],['bf_emma','Emma (British female)'],['af_heart','Heart (American female, top rated)'],['af_bella','Bella (American female)'],['am_fenrir','Fenrir (American male)'],['am_michael','Michael (American male)']];
 let kk=null,kkState='off',kkVoice='bm_george',useK=false,kSrc=null,kac=null,kw=null,kkP=null,kid=0,kpend={},spd=parseFloat(ls('ww-spd'))||1.15,kcache=new Map(),kbusy=false,khi=[],klo=[],pfKey='';
@@ -70,10 +71,14 @@ function loadVoices(){
   try{voices=speechSynthesis.getVoices().filter(v=>score(v)>=0).sort((a,b)=>score(b)-score(a))}catch(e){voices=[]}
   const saved=ls('ww-voice')||'';
   if(saved.startsWith('k:')){useK=true;kkVoice=saved.slice(2)}
+  if(saved==='c:cb')useC=true;
+  if(saved==='p:pre'){usePre=true;pingC()}
   vObj=voices.find(v=>v.name===saved)||voices[0]||null;
-  const ko=KOK.map(([id,l])=>`<option value="k:${id}" ${useK&&kkVoice===id?'selected':''}>🎙 AI voice: ${l}</option>`);
-  const bo=voices.map(v=>`<option value="${esc(v.name)}" ${!useK&&vObj&&v.name===vObj.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`);
-  $('vsel').innerHTML=ko.concat(bo.length?bo:['<option value="" selected>Default browser voice</option>']).join('');
+  const po=`<option value="p:pre" ${usePre?'selected':''}>🎙 Pre-recorded narrator (your voice file)</option>`;
+  const co=`<option value="c:cb" ${useC&&!usePre?'selected':''}>🎙 Chatterbox (on this computer)</option>`;
+  const ko=KOK.map(([id,l])=>`<option value="k:${id}" ${!useC&&!usePre&&useK&&kkVoice===id?'selected':''}>🎙 AI voice: ${l}</option>`);
+  const bo=voices.map(v=>`<option value="${esc(v.name)}" ${!useK&&!useC&&!usePre&&vObj&&v.name===vObj.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`);
+  $('vsel').innerHTML=[po,co].concat(ko).concat(bo.length?bo:['<option value="" selected>Default browser voice</option>']).join('');
 }
 try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}loadVoices();
 function kst(m){const e=$('kst');if(e)e.textContent=m}
@@ -152,17 +157,85 @@ async function speakK(parts,my){
   const ps=lines.map(l=>kgen(l));
   for(const p of ps){const a=await p;if(my!==spk)return;schedBuf(a)}
 }
+
+
+/* ---------- Pre-recorded narrator (files made once with generate_voice.py) ---------- */
+function fnv(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
+const pcache=new Map();
+function pget(line){
+  if(pcache.has(line))return pcache.get(line);
+  const pr=(async()=>{
+    try{
+      const r=await fetch('voice/'+fnv(line)+'.wav');
+      if(r.ok){kac=kac||new (window.AudioContext||window.webkitAudioContext)();const b=await kac.decodeAudioData(await r.arrayBuffer());return {audio:b.getChannelData(0).slice(),sr:b.sampleRate}}
+    }catch(e){}
+    if(cLive){try{return await cfetch(line)}catch(e){}}
+    return null;
+  })();
+  pcache.set(line,pr);return pr;
+}
+const sayBrowser=(text,my)=>new Promise(res=>{
+  if(my!==spk)return res();
+  try{const u=new SpeechSynthesisUtterance(text);if(vObj)u.voice=vObj;u.rate=.95*spd;u.pitch=.8;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}
+});
+async function speakP(parts,my){
+  const lines=chunkify(parts.map(x=>x.trim()).filter(Boolean));kNext=0;
+  const jobs=lines.map(l=>pget(l));
+  for(let i=0;i<lines.length;i++){
+    const a=await jobs[i];if(my!==spk)return;
+    if(a){schedBuf(a);continue}
+    const wait=Math.max(0,(kNext-(kac?kac.currentTime:0)))*1000;
+    if(wait)await new Promise(r=>setTimeout(r,wait));if(my!==spk)return;
+    await sayBrowser(lines[i],my);kNext=0;
+  }
+}
+async function pingC(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch(cURL+'/health',{signal:c.signal});cLive=r.ok}catch(e){cLive=false}}
+
+/* ---------- Chatterbox (runs on the narrator’s own computer) ---------- */
+let cURL=ls('ww-curl')||'http://localhost:8123',ccache=new Map(),cq=[],cbusy=false,cpf='';
+async function cfetch(text){
+  const key=text;if(ccache.has(key))return ccache.get(key);
+  const pr=(async()=>{
+    const r=await fetch(cURL+'/tts?text='+encodeURIComponent(text));
+    if(!r.ok)throw new Error('server '+r.status);
+    kac=kac||new (window.AudioContext||window.webkitAudioContext)();
+    const b=await kac.decodeAudioData(await r.arrayBuffer());
+    return {audio:b.getChannelData(0).slice(),sr:b.sampleRate};
+  })();
+  ccache.set(key,pr);pr.catch(()=>ccache.delete(key));return pr;
+}
+async function speakC(parts,my){
+  const lines=chunkify(parts.map(x=>x.trim()).filter(Boolean));kNext=0;
+  const ps=lines.map(l=>cfetch(l));
+  for(const p of ps){const a=await p;if(my!==spk)return;schedBuf(a)}
+}
+async function prefetchC(){
+  if(!useC)return;
+  const st=(V&&V.story)||(G&&G.story)||'moon',key=st+'|c';if(cpf===key)return;cpf=key;
+  const n=(STORIES[st]||STORIES.moon).N,out=[];
+  const add=x=>{if(typeof x==='string')out.push(x);else if(Array.isArray(x))x.forEach(add)};
+  ['welcome','reveal','wolves','seer','doc','cupid','day','vote','spared','tie','dusk','beats','winV','winW'].forEach(k=>add(n[k]));
+  for(const t of out)for(const l of chunksOf(t)){if(!useC)return;try{await cfetch(l)}catch(e){return}}
+}
+function cfail(m){useC=false;kst(m||'Couldn’t reach the Chatterbox program, so the standard voice is used.')}
 const TEST='Moonhollow sleeps, but something stirs in the dark.';
 $('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1.15;ls('ww-spd',e.target.value);prefetchK();speak(TEST)};
 $('vsel').onchange=e=>{
   const val=e.target.value;ls('ww-voice',val);
+  if(val==='p:pre'){usePre=true;useC=false;useK=false;spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kst('Looking for your voice files…');pingC().then(()=>pget(TEST)).then(a=>{kst(a?'Pre-recorded voice ready 🎙'+(cLive?' (Chatterbox helping with name lines)':' (name lines use the standard voice)'):'No voice files found yet, so the standard voice is used.');speak(TEST)});return}
+  usePre=false;
+  if(val==='c:cb'){useC=true;cLive=true;useK=false;cpf='';spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kst('Contacting Chatterbox on this computer…');cfetch(TEST).then(()=>{kst('Chatterbox ready 🎙');speak(TEST);prefetchC()}).catch(()=>{cfail('Couldn’t reach the Chatterbox program. Is it running? See the setup steps.')});return}
+  useC=false;
   if(val.startsWith('k:')){useK=true;kkVoice=val.slice(2);spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kkLoad().then(()=>{if(kkState==='ready'){prefetchK();speak(TEST)}})}
   else{useK=false;vObj=voices.find(v=>v.name===val)||vObj;speak(TEST)}
 };
 function speak(t){
   try{speechSynthesis.cancel()}catch(e){}
   const my=++spk,parts=t.match(/[^.!?]+[.!?]+["”’]*|[^.!?]+$/g)||[t];let i=0;
-  stopK();if(useK&&kkState==='off')kkLoad();
+  stopK();
+  if(usePre){speakP(parts,my).catch(e=>{console.error(e);usePre=false;kst('Pre-recorded voice failed, using the standard voice.');speak(t)});return}
+  if(useC){speakC(parts,my).catch(e=>{console.error(e);cfail();speak(t)});return}
+  if(useK&&kkState==='off')kkLoad();
   if(useK&&kkState==='ready'){speakK(parts,my).catch(e=>{console.error(e);kkState='failed';kst('The AI voice stopped working, so the standard voice is used.');speak(t)});return}
   setTimeout(()=>{
     if(my!==spk)return;
@@ -171,66 +244,16 @@ function speak(t){
 }
 function vtl(){$('vt').textContent=voice?'🔊 Narrator on':'🔈 Narrator off';$('vs').style.display=voice?'block':'none'}
 $('vt').onclick=()=>{voice=!voice;vtl();if(voice){kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();if(useK)kkLoad()}if(voice&&V)speak(V.narr);else{spk++;stopK();try{speechSynthesis.cancel()}catch(e){}}};vtl();
-let hbuf=[],hLoaded=false,hTimer=null,rev=null,wetBus=null,nbuf=null;
-async function loadHowls(){
-  if(hLoaded)return;hLoaded=true;
-  for(const f of ['howl1.mp3','howl2.mp3','howl3.mp3']){
-    try{const r=await fetch(f);if(!r.ok)continue;hbuf.push(await ac.decodeAudioData(await r.arrayBuffer()))}catch(e){}
-  }
-}
-function mkRev(){
-  const len=Math.floor(ac.sampleRate*3.5),b=ac.createBuffer(2,len,ac.sampleRate);
-  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
-  rev=ac.createConvolver();rev.buffer=b;wetBus=ac.createGain();wetBus.gain.value=.9;rev.connect(wetBus);wetBus.connect(ac.destination);
-}
-function distant(src,vol){
-  if(!rev)mkRev();
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;
-  const g=ac.createGain();g.gain.value=vol;
-  const dry=ac.createGain();dry.gain.value=.35;
-  src.connect(lp);lp.connect(g);
-  let tail=g;
-  if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.random()*1.4-.7;g.connect(p);tail=p}
-  tail.connect(dry);dry.connect(ac.destination);tail.connect(rev);
-}
-function sampleHowl(){
-  const b=hbuf[Math.floor(Math.random()*hbuf.length)],s=ac.createBufferSource();
-  s.buffer=b;s.playbackRate.value=.95+Math.random()*.1;distant(s,.7);s.start();
-}
-function synthHowl(){
-  const t=ac.currentTime,sc=.9+Math.random()*.25,dur=6.5;
-  const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='sawtooth';o2.type='sawtooth';
-  [o1,o2].forEach((o,k)=>{const d=k?1.006:1,f=o.frequency;f.setValueAtTime(300*sc*d,t);f.linearRampToValueAtTime(420*sc*d,t+.7);f.linearRampToValueAtTime(600*sc*d,t+1.8);f.linearRampToValueAtTime(570*sc*d,t+3.8);f.linearRampToValueAtTime(430*sc*d,t+5.4);f.linearRampToValueAtTime(330*sc*d,t+dur)});
-  const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=5;
-  vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(0,t+1.5);vg.gain.linearRampToValueAtTime(10,t+3.2);vg.gain.linearRampToValueAtTime(4,t+dur);
-  vib.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);
-  const mix=ac.createGain();mix.gain.value=.5;o1.connect(mix);o2.connect(mix);
-  const out=ac.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(1,t+.9);out.gain.linearRampToValueAtTime(.85,t+4.5);out.gain.linearRampToValueAtTime(0,t+dur);
-  [[650,5,5],[1100,7,3],[2500,9,1.5]].forEach(([fq,q,gn])=>{const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const gg=ac.createGain();gg.gain.value=gn;mix.connect(bp);bp.connect(gg);gg.connect(out)});
-  if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  const ns=ac.createBufferSource();ns.buffer=nbuf;ns.loop=true;const nb=ac.createBiquadFilter();nb.type='bandpass';nb.frequency.value=1800;nb.Q.value=1;const ng=ac.createGain();ng.gain.value=.05;ns.connect(nb);nb.connect(ng);ng.connect(out);
-  distant(out,.55);
-  o1.start(t);o2.start(t);vib.start(t);ns.start(t);o1.stop(t+dur+.2);o2.stop(t+dur+.2);vib.stop(t+dur+.2);ns.stop(t+dur+.2);
-}
-function howl(){
-  if(!ac||!amb)return;
-  try{hbuf.length?sampleHowl():synthHowl()}catch(e){console.error(e)}
-}
-function schedHowl(){
-  clearTimeout(hTimer);
-  hTimer=setTimeout(()=>{howl();schedHowl()},(25+Math.random()*50)*1000);
-}
 function ambStart(){
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   const m=ac.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.07,ac.currentTime+3);m.connect(ac.destination);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;lp.connect(m);
   const os=[55,55.4,82.5].map(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();return o});
   ambNodes={stop(){m.gain.cancelScheduledValues(ac.currentTime);m.gain.setValueAtTime(m.gain.value,ac.currentTime);m.gain.linearRampToValueAtTime(0,ac.currentTime+1);setTimeout(()=>os.forEach(o=>o.stop()),1200)}};
-  loadHowls();schedHowl();
 }
 function aml(){$('am').textContent=amb?'🌙 Ambience on':'🌙 Ambience off'}
-$('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart();setTimeout(howl,2500)}else{clearTimeout(hTimer);ambNodes&&ambNodes.stop()}};aml();
-function onNarr(v){prefetchK();if(voice)speak(v.narr);if(amb&&v.phase==='wolves')setTimeout(howl,2500)}
+$('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart()}else{ambNodes&&ambNodes.stop()}};aml();
+function onNarr(v){prefetchK();prefetchC();if(voice)speak(v.narr)}
 
 /* ---------- Landing ---------- */
 function landing(msg){
