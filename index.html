@@ -33,7 +33,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
 <label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.10.0</p>
+<p class="m c" id="ver">Game version 1.10.1</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -246,8 +246,8 @@ function ambStart(){
   const os=[55,55.4,82.5].map(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start();return o});
   ambNodes={stop(){m.gain.cancelScheduledValues(ac.currentTime);m.gain.setValueAtTime(m.gain.value,ac.currentTime);m.gain.linearRampToValueAtTime(0,ac.currentTime+1);setTimeout(()=>os.forEach(o=>o.stop()),1200)}};
 }
-/* A distant wolf howl: a few seconds after ambience starts, then every 60 seconds. */
-const HOWLS=['sounds/howl1.mp3','sounds/howl2.mp3','sounds/howl3.mp3'],HOWL_EVERY=60000,HOWL_FIRST=5000,HOWL_VOL=.2,howlBuf={};
+/* A distant wolf howl: a few seconds after ambience starts, then every 2 minutes. */
+const HOWLS=['sounds/howl1.mp3?v=2','sounds/howl2.mp3?v=2','sounds/howl3.mp3?v=2'],HOWL_EVERY=120000,HOWL_FIRST=5000,HOWL_VOL=.14,howlBuf={};
 let howlI,howlOut=null,howlLast=-1;
 function loadHowl(u){return howlBuf[u]||(howlBuf[u]=fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(e=>{console.warn('Howl did not load:',u,e);delete howlBuf[u];return null}))}
 async function howl(){
