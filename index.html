@@ -38,6 +38,12 @@ body.home{--card:rgba(16,17,27,.8);--mute:#c3bccb;--line:rgba(255,255,255,.2)}
 body.home::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,9,15,.5),rgba(8,9,15,0) 26%,rgba(8,9,15,.12) 60%,rgba(8,9,15,.6)),url(images/home.jpg) 64% 50%/cover no-repeat}
 body.home #app{margin-top:clamp(20px,20vh,190px)}
 body.home .card{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body.home #rmo{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#rm{width:min(560px,calc(100vw - 24px));max-width:none;height:calc(100dvh - 24px);max-height:860px;margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:#12141d;color:var(--ink);overflow:hidden}
+#rm[open]{display:flex;flex-direction:column}#rm::backdrop{background:rgba(5,6,10,.75)}
+#rm>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--line)}
+#rm h2{font:400 32px/1.1 "Pirata One",Georgia,serif;margin:0}#rm h3{font:400 25px/1.15 "Pirata One",Georgia,serif;margin:26px 0 6px}#rmb h3:first-child{margin-top:0}
+#rmb{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 24px;flex:1}#rmb p{margin:0 0 10px}#rmb ol,#rmb ul{margin:0 0 10px;padding-left:22px}#rmb ul{list-style:disc}#rmb li{padding:3px 0;border:0}#rmb dl{margin:0}#rmb dt{font-weight:700;margin-top:10px}#rmb dd{margin:0}
 body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2b4;opacity:1}body.home #ver{text-shadow:0 1px 4px #000}
 </style>
 </head>
@@ -47,8 +53,62 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.19.0</p>
+<p class="m c" id="ver">Game version 1.20.0</p>
 </main>
+<dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
+<h3>The idea</h3>
+<p>Some of you are secretly werewolves. Each night the wolves choose a victim. Each day everyone argues about who the wolves are and votes to hang someone. You need 4 to 20 players, in the same room, each with their own phone.</p>
+<h3>Set up</h3>
+<ol><li><b>One person hosts.</b> They enter their name, tap <b>Host a new game</b> and share the room code or invite link.</li>
+<li><b>Everyone else joins</b> with their name and the 4-letter code.</li>
+<li><b>The host picks the story</b> and whether to include Cupid.</li>
+<li><b>Turn the narrator on for one phone only,</b> ideally one with a speaker. Do the same for ambience.</li>
+<li>The host taps <b>Deal the roles</b>. Look at your role in secret.</li></ol>
+<h3>The roles</h3>
+<dl><dt>🐺 Werewolf</dt><dd>Chooses a victim each night with the rest of the pack. There is 1 wolf, 2 with 7 or more players, and 3 with 11 or more. Two or more living wolves get a private chat on their turn.</dd>
+<dt>🔮 Clairvoyant</dt><dd>Checks one player each night and learns whether they are a werewolf.</dd>
+<dt>😇 Guardian Angel</dt><dd>Protects one player from the wolves each night. You may protect yourself.</dd>
+<dt>💘 Cupid (optional, 5 or more players)</dt><dd>Makes two players fall in love on the first night, and may choose themselves. If one lover dies, so does the other.</dd>
+<dt>🧑‍🌾 Villager</dt><dd>Has no special power. Watch, listen and vote well.</dd></dl>
+<h3>The night</h3>
+<p>Everyone closes their eyes. Open them only when the narrator calls your role, make your choice on your phone, then close them again. You have 5 seconds before the next role is called.</p>
+<ol><li><b>Cupid</b> picks two lovers (first night only).</li>
+<li><b>Everyone</b> wakes and taps the card on their phone to see if they are a lover (first night only).</li>
+<li><b>The werewolves</b> agree on a victim. If they disagree, they have 30 seconds to settle it.</li>
+<li><b>The Clairvoyant</b> checks a suspect.</li>
+<li><b>The Guardian Angel</b> protects someone.</li></ol>
+<h3>The day</h3>
+<ol><li>Everyone wakes and learns who died, and what their role was.</li>
+<li>Talk it over. Accuse, defend and bluff.</li>
+<li>The host starts the vote. You can change or cancel your vote, or choose not to vote. Once everyone has decided, you have 5 seconds to fix a mistake.</li>
+<li>The player with the most votes is hanged and their role is shown. If the vote is tied, nobody is.</li></ol>
+<p>If you die, stay quiet and don’t give anything away.</p>
+<h3>Who wins</h3>
+<ul><li><b>The village</b> wins when every werewolf is dead.</li>
+<li><b>The werewolves</b> win when there are as many wolves as other players.</li>
+<li><b>The lovers</b> win together if one is a wolf, the other isn’t, and they are the last two alive.</li></ul>
+<h3>Tips for everyone</h3>
+<ul><li>Turn off keyboard sounds and vibration, and turn your screen brightness down.</li>
+<li>Hold your phone so nobody can see it, and don’t react to your role.</li>
+<li>Tap quietly at night. A noisy tap can give you away.</li>
+<li>Watch how people vote, not just what they say.</li></ul>
+<h3>Tips for your role</h3>
+<ul><li><b>Werewolves:</b> join in the accusations. Staying silent looks suspicious. Finish chatting before the last wolf picks, because your turn ends once you all agree.</li>
+<li><b>Clairvoyant:</b> don’t announce yourself too early, or the wolves will come for you next.</li>
+<li><b>Guardian Angel:</b> think about who the wolves fear most. It may be you.</li>
+<li><b>Lovers:</b> protect each other without making it obvious.</li></ul>
+<h3>For the host</h3>
+<ul><li>Keep the page open and your phone awake. Your phone runs the game.</li>
+<li>If someone is slow, tap <b>Skip waiting for slow players</b>. If someone leaves, tap <b>Remove</b> beside their name.</li>
+<li>You can still run the game after you die, and <b>End game</b> stops it at any time.</li>
+<li>To try the game alone, use <b>Practice mode</b> in the lobby.</li></ul>
+<h3>If something goes wrong</h3>
+<ul><li><b>Can’t join?</b> Put every phone on the same Wi-Fi and check the code.</li>
+<li><b>Closed the page?</b> Open it again in the same browser and tap <b>Rejoin</b>.</li>
+<li><b>No sound?</b> Turn up the volume, check that the phone isn’t on silent, then turn the narrator off and on.</li>
+<li><b>Odd behaviour?</b> Refresh every phone so they all show the same game version.</li></ul>
+<button class="p full" data-close style="margin-top:10px">Got it</button>
+</div></dialog>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -186,6 +246,7 @@ $('cf').onsubmit=e=>{
   if(isHost)handle({k:'chat',text},{pid:'host'});else if(conn&&conn.open)conn.send({k:'chat',text});else return; // keep the text while reconnecting
   $('ct').value='';$('ct').focus();
 };
+$('rm').onclick=e=>{if(e.target===$('rm')||e.target.closest('[data-close]'))$('rm').close()};
 function landing(msg){
   const r=(new URLSearchParams(location.search).get('r')||'').toUpperCase(),mine=recent('ww-host'),last=recent('ww-last');
   const back=(mine&&mine.G?`<button class="p full" id="bh" style="margin-bottom:8px">Return to the game you’re hosting (${esc(mine.code)})</button>`:'')+(last&&(!r||r===last.code)?`<button class="p full" id="bj" style="margin-bottom:8px">Rejoin room ${esc(last.code)} as ${esc(last.name)}</button>`:'');
@@ -194,7 +255,9 @@ function landing(msg){
   <input id="cd" maxlength="4" placeholder="Room code" value="${esc(r)}" style="text-transform:uppercase">
   <button class="p full" id="jn">Join game</button>
   <p class="m c">or</p><button class="full" id="ho">Host a new game</button>
-  <p class="m">The host’s phone runs the game, so the host should keep this page open.</p></div>`;
+  <p class="m">The host’s phone runs the game, so the host should keep this page open.</p></div>
+  <button class="full" id="rmo">📖 Read me: how to play</button>`;
+  $('rmo').onclick=()=>{$('rm').showModal();$('rmb').scrollTop=0};
   if($('bh'))$('bh').onclick=()=>{myName=mine.G.players.host.name;hostGame(mine)};
   if($('bj'))$('bj').onclick=()=>{myName=last.name;code=last.code;joinGame()};
   $('jn').onclick=()=>{myName=$('nm').value.trim();code=$('cd').value.trim().toUpperCase();if(!myName||code.length!==4){status('Enter your name and the 4-letter room code.');return}ls('ww-name',myName);joinGame()};
