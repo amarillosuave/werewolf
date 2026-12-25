@@ -26,6 +26,12 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid v
 ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
 .dead{opacity:.55;text-decoration:line-through}
 li:has([data-k]){display:flow-root;line-height:36px}li .m{line-height:1.5}
+/* Home page only: a night street behind the join card, dark in both themes */
+body.home{--bg:#0c0e15;--card:rgba(16,17,27,.8);--ink:#f3efe6;--mute:#c3bccb;--acc:#7a2fd0;--bad:#ff8a80;--line:rgba(255,255,255,.2);color-scheme:dark}
+body.home::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,9,15,.5),rgba(8,9,15,0) 26%,rgba(8,9,15,.12) 60%,rgba(8,9,15,.6)),url(images/home.jpg) 64% 50%/cover no-repeat}
+body.home #app{margin-top:clamp(20px,20vh,190px)}
+body.home .card{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2b4;opacity:1}body.home #ver{text-shadow:0 1px 4px #000}
 </style>
 </head>
 <body>
@@ -33,7 +39,7 @@ li:has([data-k]){display:flow-root;line-height:36px}li .m{line-height:1.5}
 <header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.16.0</p>
+<p class="m c" id="ver">Game version 1.17.0</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -162,6 +168,7 @@ function onNarr(v){if(voice){speak(v.segs||v.narr,v.phase==='lobby'?0:STAGE_PAUS
 function landing(msg){
   const r=(new URLSearchParams(location.search).get('r')||'').toUpperCase(),mine=recent('ww-host'),last=recent('ww-last');
   const back=(mine&&mine.G?`<button class="p full" id="bh" style="margin-bottom:8px">Return to the game you’re hosting (${esc(mine.code)})</button>`:'')+(last&&(!r||r===last.code)?`<button class="p full" id="bj" style="margin-bottom:8px">Rejoin room ${esc(last.code)} as ${esc(last.name)}</button>`:'');
+  document.body.classList.add('home');
   $('app').innerHTML=`<div class="card">${msg?`<p><b>${esc(msg)}</b></p>`:''}<p id="st" class="m c"></p>${back?back+'<p class="m c">or start fresh</p>':''}<input id="nm" maxlength="16" placeholder="Your name" value="${esc(ls('ww-name')||'')}">
   <input id="cd" maxlength="4" placeholder="Room code" value="${esc(r)}" style="text-transform:uppercase">
   <button class="p full" id="jn">Join game</button>
@@ -504,7 +511,7 @@ function bots(){
 
 /* ---------- UI ---------- */
 function render(){
-  const v=V;if(!v)return;if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
+  const v=V;if(!v)return;document.body.classList.remove('home');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
   const nmOf=i=>esc(v.list.find(x=>x.id===i)?.name||'?');
   const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n,tag=r=>r==='wolf'?'Werewolf':'Human';
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
