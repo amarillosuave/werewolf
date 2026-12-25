@@ -33,7 +33,7 @@ li:has([data-k]){display:flow-root;line-height:36px}li .m{line-height:1.5}
 <header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.14.3</p>
+<p class="m c" id="ver">Game version 1.14.4</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -66,7 +66,7 @@ const clips=new Map();
 function getBytes(line){
   if(!clips.has(line))clips.set(line,(async()=>{
     for(const ext of ['.mp3','.wav'])try{
-      const r=await fetch('voice/'+fnv(line)+ext+'?v=2');
+      const r=await fetch('voice/'+fnv(line)+ext+'?v=3');
       if(r.ok)return await r.arrayBuffer()
     }catch(e){}
     clips.delete(line);return null; // try again next time it is needed
@@ -257,15 +257,15 @@ const STORIES={
   doc:[`The visions fade like melting snow. Guardian Angel, awaken. Unseen, you drift through the dark halls on pale wings. Choose the guest you will shield from the claws tonight.`],
   dead:[
    `Grey dawn seeps across the mountains, and a scream shatters the silence of the lodge. Someone has died, and not by cold or accident. A bedroom door hangs in splinters, and blood is sprayed across the walls and the white sheets in great ragged arcs. In the tangle of the bed lies one of the guests, throat torn out and chest ripped open. No wild animal did this. A werewolf walks the halls of Chateau Frostbite.`,
-   `Morning comes pale and cruel, and a trail of blood leads from the lodge across the snow. At its end, half buried in a crimson drift, the guests find one of their own. A scattering of bones, a shred of coat, one gloved hand still clutching at the white. The snow has already begun to cover the scene, but nothing will cover the truth. The beast is among you, and the road is closed.`,
+   `Dawn breaks pale over the mountains, and a trail of blood leads from the lodge across the snow. At its end, half buried in a crimson drift, the guests find one of their own. A scattering of bones, a shred of coat, one gloved hand still clutching at the white. The snow has already begun to cover the scene, but nothing will cover the truth. The beast is among you, and the road is closed.`,
    `The grandfather clock strikes dawn, and a guest stumbles into the great hall, white-faced and shaking. The guests find one of their own, opened from throat to belly, the stone floor swimming in blood. The beast fed well tonight, and it is in no hurry to leave.`],
   spared:[`Dawn breaks pale over the mountains, and the guests emerge from their rooms one by one, white-lipped and trembling, counting each other like frightened children. Every guest lives. Yet the great doors are scored with fresh gouges, and a trail of huge, wet prints circles the lodge before vanishing into the storm. Something turned the beast away tonight. The nightmare is not over.`],
-  day:[`The guests gather around the dying fire, eyes darting, voices low and brittle. One of the faces in this room belongs to a monster. It warms its hands at your fire, drinks your wine, and plots in silence. Speak. Accuse. Defend yourselves. The storm will not wait.`],
+  day:[`The guests gather around the dying fire, eyes darting, voices low and brittle. One of the faces in this crowd belongs to a monster. It warms its hands at your fire, drinks your wine, and plots in silence. Speak. Accuse. Defend yourselves. The storm will not wait.`],
   vote:[`The wind howls and the fire hisses in the grate. The guests can bear no more blood. Point to the one you believe is a werewolf, and cast your vote.`],
   hang:[
    `The guests drag their choice out into the howling blizzard, to the edge of the frozen cliff. A hand shoves, and the dark swallows them with a single long scream. A faint crash echoes up from the rocks below. The wind carries the sound away, and no one is certain they did the right thing.`,
    `Without a word the guests force the accused through the doors and into the storm, and bar the door behind them. Fists pound the wood, the pleas rising, then fading, then silent beneath the roar of the wind. By morning the cold will have decided the rest.`],
-  tie:[`Voices clash and accusations ricochet around the great hall, but no side will yield. Chairs overturn and tempers snap. No one will be cast into the storm today, and somewhere in the drifts the beast waits.`],
+  tie:[`Accusations ricochet around the great hall, but no side will yield. Chairs overturn and tempers snap. No one will be cast into the storm today, and somewhere in the drifts the beast waits.`],
   dusk:[`The sun drops behind the peaks and the cold deepens. Doors are barred, curtains drawn, and the guests retreat to their rooms with fire pokers under their pillows. Night is coming. Pray the morning finds you breathing.`],
   winV:[`The last werewolf lies dead in the snow, its human face returning in the cold. The blizzard breaks, and a pale sun spills across the white peaks. Far below, the first plow rumbles up the road. Chateau Frostbite is saved. The villagers win!`],
   winW:[`The last cry is swallowed by the wind, and Chateau Frostbite falls silent. The fire dies, the doors swing open to the storm, and a long howl rolls across the snowy peaks. The lodge belongs to the pack. The werewolves win!`],

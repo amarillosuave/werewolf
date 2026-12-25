@@ -604,10 +604,6 @@
   "text": "The guests gather around the dying fire, eyes darting, voices low and brittle."
  },
  {
-  "id": "c7d9690e",
-  "text": "One of the faces in this room belongs to a monster. It warms its hands at your fire, drinks your wine, and plots in silence."
- },
- {
   "id": "391be56",
   "text": "Speak. Accuse. Defend yourselves. The storm will not wait."
  },
@@ -626,14 +622,6 @@
  {
   "id": "5c32ca8b",
   "text": "Something turned the beast away tonight. The nightmare is not over."
- },
- {
-  "id": "62b4d7a8",
-  "text": "Voices clash and accusations ricochet around the great hall, but no side will yield."
- },
- {
-  "id": "382a8ef",
-  "text": "Chairs overturn and tempers snap. No one will be cast into the storm today, and somewhere in the drifts the beast waits."
  },
  {
   "id": "694f134c",
@@ -916,10 +904,6 @@
   "text": "No wild animal did this. A werewolf walks the halls of Chateau Frostbite."
  },
  {
-  "id": "448cf483",
-  "text": "Morning comes pale and cruel, and a trail of blood leads from the lodge across the snow."
- },
- {
   "id": "72762587",
   "text": "At its end, half buried in a crimson drift, the guests find one of their own."
  },
@@ -974,5 +958,21 @@
  {
   "id": "a9c4bd81",
   "text": "The guests find one of their own, opened from throat to belly, the stone floor swimming in blood."
+ },
+ {
+  "id": "a0773034",
+  "text": "One of the faces in this crowd belongs to a monster. It warms its hands at your fire, drinks your wine, and plots in silence."
+ },
+ {
+  "id": "6d8e5d39",
+  "text": "Dawn breaks pale over the mountains, and a trail of blood leads from the lodge across the snow."
+ },
+ {
+  "id": "56e206b7",
+  "text": "Accusations ricochet around the great hall, but no side will yield. Chairs overturn and tempers snap."
+ },
+ {
+  "id": "f494601",
+  "text": "No one will be cast into the storm today, and somewhere in the drifts the beast waits."
  }
 ]
