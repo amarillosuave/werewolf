@@ -31,9 +31,9 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <main>
 <header><h1>🐺 Moonhollow</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
-<label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
+<label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.11.0</p>
+<p class="m c" id="ver">Game version 1.12.0</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -47,7 +47,7 @@ let voice=false,lastN=null,show=false,isHost=false,V=null,G=null,conns={},peer,c
 let useC=false,usePre=false,cLive=false;
 let voices=[],vObj=null,spk=0,ac,amb=false,ambNodes=null,howlT;
 const KOK=[['bm_george','George (British male, deep)'],['bm_fable','Fable (British male, storyteller)'],['bm_lewis','Lewis (British male)'],['bm_daniel','Daniel (British male)'],['bf_emma','Emma (British female)'],['af_heart','Heart (American female, top rated)'],['af_bella','Bella (American female)'],['am_fenrir','Fenrir (American male)'],['am_michael','Michael (American male)']];
-let kk=null,kkState='off',kkVoice='bm_george',useK=false,kSrc=null,kac=null,kw=null,kkP=null,kid=0,kpend={},spd=parseFloat(ls('ww-spd'))||1.15,kcache=new Map(),kbusy=false,khi=[],klo=[],pfKey='';
+let kk=null,kkState='off',kkVoice='bm_george',useK=false,kSrc=null,kac=null,kw=null,kkP=null,kid=0,kpend={},spd=parseFloat(ls('ww-spd2'))||1,kcache=new Map(),kbusy=false,khi=[],klo=[],pfKey='';
 const WK=`import {KokoroTTS} from 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
 let tts,q=Promise.resolve();
 const run=async m=>{try{
@@ -174,12 +174,30 @@ function pget(line){
   })();
   pcache.set(line,pr);return pr;
 }
+/* Change speed without changing pitch: overlap short slices, each lined up with the last one (WSOLA). */
+function stretch(a,rate){
+  if(Math.abs(rate-1)<.01)return a;
+  const x=a.audio,sr=a.sr,H=Math.round(sr*.02),W=2*H,S=Math.round(sr*.009),n=Math.floor(x.length/rate);
+  if(x.length<W*3)return a;
+  const y=new Float32Array(n+W),w=new Float32Array(W);for(let i=0;i<W;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/W);
+  let prev=0;for(let i=0;i<W;i++)y[i]+=x[i]*(i<H?1:w[i]);
+  for(let o=H;o<n;o+=H){
+    const want=prev+H,near=Math.round(o*rate);if(near+S+W>=x.length||want+W>=x.length)break;
+    let best=near,top=-Infinity;
+    const score=p=>{let c=0,e=1e-9;for(let i=0;i<W;i+=4){const q=x[p+i];c+=q*x[want+i];e+=q*q}return c/Math.sqrt(e)};
+    for(let p=Math.max(0,near-S);p<=near+S;p+=4){const c=score(p);if(c>top){top=c;best=p}}
+    for(let p=Math.max(0,best-3),z=best+3;p<=z;p++){const c=score(p);if(c>top){top=c;best=p}}
+    for(let i=0;i<W;i++)y[o+i]+=x[best+i]*w[i];
+    prev=best;
+  }
+  return {audio:y,sr};
+}
 async function speakP(segs,my){
   const lines=segs.flatMap(chunksOf);kNext=0;
   const jobs=lines.map(l=>pget(l));
   for(let i=0;i<lines.length;i++){
     const a=await jobs[i];if(my!==spk)return;
-    if(a){schedBuf(a);continue}
+    if(a){schedBuf(stretch(a,spd));continue}
     console.warn('No recording for:',lines[i]); // stay silent rather than switch to a robotic voice
   }
 }
@@ -201,7 +219,7 @@ async function cfetch(text){
 async function speakC(parts,my){
   const lines=chunkify(parts.map(x=>x.trim()).filter(Boolean));kNext=0;
   const ps=lines.map(l=>cfetch(l));
-  for(const p of ps){const a=await p;if(my!==spk)return;schedBuf(a)}
+  for(const p of ps){const a=await p;if(my!==spk)return;schedBuf(stretch(a,spd))}
 }
 async function prefetchC(){
   if(!useC)return;
@@ -213,7 +231,7 @@ async function prefetchC(){
 }
 function cfail(m){useC=false;kst(m||'Couldn’t reach the Chatterbox program, so the standard voice is used.')}
 const TEST='Moonhollow sleeps, but something stirs in the dark.';
-$('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1.15;ls('ww-spd',e.target.value);prefetchK();speak(TEST)};
+$('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1;ls('ww-spd2',e.target.value);prefetchK();speak(TEST)};
 $('vsel').onchange=e=>{
   const val=e.target.value;ls('ww-voice2',val);
   if(val==='p:pre'){usePre=true;useC=false;useK=false;spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kst('Looking for your voice files…');(/^(localhost|127\.)/.test(location.hostname)?pingC():Promise.resolve()).then(()=>pget(TEST)).then(a=>{kst(a?'Pre-recorded voice ready 🎙'+(cLive?' (Chatterbox helping with name lines)':''):'No voice files found yet, so the standard voice is used.');speak(TEST)});return}
