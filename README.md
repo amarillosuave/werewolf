@@ -31,5 +31,6 @@ If you change the story text in `index.html`, the matching lines need new entrie
 | `index.html` | The whole game |
 | `sounds/` | Distant wolf howls, played every 2 minutes while ambience is on (made for this game) |
 | `images/` | Home page background |
+| `fonts/` | Pirata One, SIL Open Font License |
 | `lines.json` | Every narrated passage and its clip name |
 | `peerjs.min.js` | [PeerJS](https://peerjs.com) 1.5.4, MIT licence (`peerjs.LICENSE.txt`) |

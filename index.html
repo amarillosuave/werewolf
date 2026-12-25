@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <title>Werewolf</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e15">
+<link rel="preload" href="fonts/pirata-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#f3efe6;--card:#fff;--ink:#241f2e;--mute:#6b6577;--acc:#7a2fd0;--bad:#b3261e;--badbg:#b3261e;--line:#ddd5c6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0b1a;--card:#1a1530;--ink:#ece8f7;--mute:#9a93b0;--acc:#a97bff;--bad:#ff8a80;--badbg:#b3261e;--line:#2e2750}}
-:root[data-theme="dark"]{--bg:#0e0b1a;--card:#1a1530;--ink:#ece8f7;--mute:#9a93b0;--acc:#a97bff;--bad:#ff8a80;--badbg:#b3261e;--line:#2e2750}
+@font-face{font-family:"Pirata One";src:url(fonts/pirata-one.woff2) format("woff2");font-display:swap}
+:root{--bg:#0c0e15;--card:#171923;--ink:#f3efe6;--mute:#b3adbd;--acc:#8240d6;--bad:#ff8a80;--badbg:#b3261e;--line:#343747;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}
-h1{font:700 22px Georgia,serif;margin:0}h2{margin:.3em 0}
+h1{font:400 38px/1 "Pirata One",Georgia,serif;margin:0}
+#vt,#am{font:400 21px/1.2 "Pirata One",Georgia,serif;letter-spacing:.02em;padding:10px 12px}h2{margin:.3em 0}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
 select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
@@ -26,8 +28,8 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid v
 ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
 .dead{opacity:.55;text-decoration:line-through}
 li:has([data-k]){display:flow-root;line-height:36px}li .m{line-height:1.5}
-/* Home page only: a night street behind the join card, dark in both themes */
-body.home{--bg:#0c0e15;--card:rgba(16,17,27,.8);--ink:#f3efe6;--mute:#c3bccb;--acc:#7a2fd0;--bad:#ff8a80;--line:rgba(255,255,255,.2);color-scheme:dark}
+/* Home page only: a night street behind the join card, */
+body.home{--card:rgba(16,17,27,.8);--mute:#c3bccb;--line:rgba(255,255,255,.2)}
 body.home::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,9,15,.5),rgba(8,9,15,0) 26%,rgba(8,9,15,.12) 60%,rgba(8,9,15,.6)),url(images/home.jpg) 64% 50%/cover no-repeat}
 body.home #app{margin-top:clamp(20px,20vh,190px)}
 body.home .card{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
@@ -39,7 +41,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.17.0</p>
+<p class="m c" id="ver">Game version 1.18.0</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
