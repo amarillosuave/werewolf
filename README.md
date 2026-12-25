@@ -1,1 +1,29 @@
-# werewolf
+# Werewolf: Night in Moonhollow
+
+A Werewolf (Mafia-style) party game for 4 to 20 players, each on their own phone, with a recorded narrator.
+
+## Play
+
+Site: `https://amarillosuave.github.io/werewolf/`
+
+1. One person enters their name and taps **Host a new game**. Their phone runs the game, so keep the page open.
+2. Everyone else opens the invite link, or enters the 4-letter room code.
+3. Turn the narrator on for one phone only.
+
+Four stories: a cursed village, a haunted ship, a moon base and a snowed-in lodge. Roles: Werewolf, Clairvoyant, Guardian Angel, Villager and, with 5 or more players, an optional Cupid. No accounts are needed.
+
+Phones connect directly to the host's phone. The free public PeerJS service introduces them. Some mobile networks block direct connections, so the same Wi-Fi works best.
+
+## The narrator
+
+`voice/` holds one clip per passage in `lines.json`, named by that passage's `id` (`.mp3`, or `.wav`). The narration never says a player's name, so every passage can be recorded. Names and roles appear on screen. A passage with no clip is shown but not spoken.
+
+If you change the story text in `index.html`, the matching lines need new entries in `lines.json` and new clips.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole game |
+| `lines.json` | Every narrated passage and its clip name |
+| `peerjs.min.js` | [PeerJS](https://peerjs.com) 1.5.4, MIT licence (`peerjs.LICENSE.txt`) |

@@ -1,0 +1,978 @@
+[
+ {
+  "id": "2f2b64eb",
+  "text": "Welcome to the village of Moonhollow, a quiet settlement huddled beneath dark and ancient pines."
+ },
+ {
+  "id": "156469b8",
+  "text": "By day the townsfolk till their fields and trade their gossip. By night they bolt their doors and pray."
+ },
+ {
+  "id": "2d522e6c",
+  "text": "For something has crept into the hollow wearing a familiar face, and when the moon rises full, it hungers… Gather close, and learn who among you can be trusted."
+ },
+ {
+  "id": "b2216c97",
+  "text": "The mist rolls down from the hills and settles over Moonhollow like a burial shroud."
+ },
+ {
+  "id": "6bb37eac",
+  "text": "Lanterns burn in every window, yet no light can warm the dread in the hearts of the villagers."
+ },
+ {
+  "id": "8a56fd9f",
+  "text": "A beast stalks these streets, and it does not stalk alone. Come closer, and hear how the nightmare begins."
+ },
+ {
+  "id": "6ccebe7",
+  "text": "The sun sinks low and the village holds its breath. In the stillness of your own thoughts, a secret stirs."
+ },
+ {
+  "id": "57eda708",
+  "text": "Look now at your device, and learn who you truly are. Speak of it to no one, for in Moonhollow a careless word can be a death sentence."
+ },
+ {
+  "id": "7ba9eae4",
+  "text": "Darkness descends over Moonhollow. Only a few flickering torches weakly fight the growing shadows, and the villagers retreat behind barred doors, burying themselves in blankets and prayer."
+ },
+ {
+  "id": "52a4ee32",
+  "text": "Everyone, close your eyes. Beyond the village walls, a terrible transformation is taking place."
+ },
+ {
+  "id": "814d87d7",
+  "text": "Bones crack and lengthen, fur splits the skin, and tortured souls are driven by a manic hunger."
+ },
+ {
+  "id": "499a5ddb",
+  "text": "Werewolves, awaken. Silently choose who will die tonight."
+ },
+ {
+  "id": "3f0553ba",
+  "text": "The last light bleeds from the sky and the forest begins to breathe. Shutters rattle in a rising wind, and somewhere in the dark a long howl climbs toward the moon."
+ },
+ {
+  "id": "11fca445",
+  "text": "Close your eyes, all of you. Werewolves, awaken, and hunt. Point silently to the villager whose blood you crave."
+ },
+ {
+  "id": "7a0efbf",
+  "text": "The wolves slink back into the shadows, their bellies not yet full. Clairvoyant, awaken."
+ },
+ {
+  "id": "64731fc0",
+  "text": "The spirits whisper through the dark, and one name burns in your mind."
+ },
+ {
+  "id": "c31335cc",
+  "text": "Point to the soul you believe harbors the beast, and the spirits will answer."
+ },
+ {
+  "id": "e3b52f2b",
+  "text": "The howling fades into the trees. Clairvoyant, open your eyes. Your vision swims with smoke and blood, and a thousand faces drift past."
+ },
+ {
+  "id": "52b04998",
+  "text": "Choose one of them, and the truth will be shown to you."
+ },
+ {
+  "id": "7eec3807",
+  "text": "The visions fade and the night grows heavy. Guardian Angel, awaken. Unseen, you drift above the sleeping village on pale wings."
+ },
+ {
+  "id": "f2feda8a",
+  "text": "Choose the one soul you will shield from the claws of the dark tonight."
+ },
+ {
+  "id": "efdde232",
+  "text": "A hush falls over the rooftops. Guardian Angel, spread your wings. Somewhere below, a victim lies sleeping, unknowing."
+ },
+ {
+  "id": "7ff498ec",
+  "text": "Choose who you will guard until dawn."
+ },
+ {
+  "id": "68910f7",
+  "text": "Before the night truly begins, an older power stirs. Everyone, keep your eyes closed."
+ },
+ {
+  "id": "3ab2213c",
+  "text": "Cupid, awaken. Choose two souls whose fates will be bound by an arrow forged of fire and sorrow."
+ },
+ {
+  "id": "2cb27932",
+  "text": "Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not survive the grief."
+ },
+ {
+  "id": "c67d1669",
+  "text": "The villagers gather in the square, eyes darting, hands clenched around pitchforks and prayers."
+ },
+ {
+  "id": "e259eb58",
+  "text": "One of the faces in this crowd belongs to a monster. It smiles with the rest, mourns with the rest, and plots in silence."
+ },
+ {
+  "id": "cecb0aa6",
+  "text": "Speak. Accuse. Defend yourselves. Time is running out."
+ },
+ {
+  "id": "5e77b1ee",
+  "text": "Whispers spread like fire through the dry thatch of Moonhollow. Neighbors who shared bread yesterday now measure each other with cold suspicion."
+ },
+ {
+  "id": "e3e86f7d",
+  "text": "Somewhere among you a murderer lies in plain sight. Make your accusations, and weigh every answer."
+ },
+ {
+  "id": "85dd73e8",
+  "text": "The torches are lit and the gallows stands waiting in the square. The village can bear no more blood."
+ },
+ {
+  "id": "a5960e1f",
+  "text": "Point your finger at the one you believe is a werewolf, and cast your vote."
+ },
+ {
+  "id": "79df5c46",
+  "text": "The time for words is ended. A rope hangs from the gallows beam, swaying in the cold wind."
+ },
+ {
+  "id": "96e7f030",
+  "text": "Choose who will answer for the horrors of the night, and vote."
+ },
+ {
+  "id": "521958ec",
+  "text": "The first grey light of dawn creeps over the rooftops, and for once no scream rises."
+ },
+ {
+  "id": "19d838c5",
+  "text": "Deep gouges mar a doorframe at the edge of the village, and wet paw prints circle a cottage before vanishing into the trees."
+ },
+ {
+  "id": "8cb4d335",
+  "text": "Something turned the beast away in the night. Moonhollow lives, but for how long?"
+ },
+ {
+  "id": "7a2ecbe1",
+  "text": "Dawn breaks over the hollow, and the villagers emerge one by one, pale and trembling, counting each other like frightened children."
+ },
+ {
+  "id": "c3bbb4e2",
+  "text": "Every face is accounted for. Yet claw marks score the wall of a house, and the earth beneath its window is churned as if by a fierce struggle with an unseen hand."
+ },
+ {
+  "id": "18259580",
+  "text": "Tonight’s hunt has failed. The monsters will not forget."
+ },
+ {
+  "id": "2ad6e123",
+  "text": "The square erupts into shouting, accusations flung like stones, and no side will yield."
+ },
+ {
+  "id": "52e08f7f",
+  "text": "The torches gutter as the crowd breaks apart in angry confusion. No one will hang today, and somewhere in the trees the beast is surely laughing."
+ },
+ {
+  "id": "92531314",
+  "text": "The sun bleeds out behind the hills and the long shadows reach for the village once more."
+ },
+ {
+  "id": "f5733a20",
+  "text": "Doors are bolted, shutters nailed, children hushed in the dark. Night is coming."
+ },
+ {
+  "id": "681c2525",
+  "text": "Return to your homes, and pray you wake again."
+ },
+ {
+  "id": "d13b922a",
+  "text": "Crows gather on the rooftops in strange, silent rows, watching."
+ },
+ {
+  "id": "de841f7f",
+  "text": "Someone has painted a crude wolf in blood on the church door, and no one will admit to knowing who."
+ },
+ {
+  "id": "b436bf2b",
+  "text": "A thick red moon climbs above the pines, and the very air seems to shiver."
+ },
+ {
+  "id": "7863241b",
+  "text": "The last of the beasts lies broken in the mud, its human face returning in death."
+ },
+ {
+  "id": "76c612a",
+  "text": "A cold dawn breaks over Moonhollow, and the surviving villagers weep in the ruins of their home."
+ },
+ {
+  "id": "a8868acc",
+  "text": "The nightmare is over, and the village will never be the same. The villagers win!"
+ },
+ {
+  "id": "5b79b849",
+  "text": "Silence settles over Moonhollow, deep and final. The doors hang open, the lanterns have gone dark, and the last cries of the living have faded into the trees."
+ },
+ {
+  "id": "443dc833",
+  "text": "The wolves have claimed the village as their own. The werewolves win!"
+ },
+ {
+  "id": "73e26904",
+  "text": "Welcome aboard the Salty Siren, a weathered brig adrift in endless fog, weeks from any port."
+ },
+ {
+  "id": "6e2a1ff0",
+  "text": "The food has begun to spoil, the water tastes of rust, and the crew has stopped speaking of home."
+ },
+ {
+  "id": "6910c4cf",
+  "text": "Something came aboard in the last harbor, something that wears a sailor’s face and hungers for more than rum."
+ },
+ {
+  "id": "6566d05e",
+  "text": "Gather on deck, and learn who among you can be trusted."
+ },
+ {
+  "id": "ce4dc551",
+  "text": "The fog thickens until the lanterns are hazy ghosts, and the ship groans around you."
+ },
+ {
+  "id": "24f8d96d",
+  "text": "In the quiet of your own mind, a secret awakens. Look at your device and learn what you truly are."
+ },
+ {
+  "id": "f313def3",
+  "text": "Tell no one, for aboard this ship a whispered word can mean the plank."
+ },
+ {
+  "id": "23976a8a",
+  "text": "Night falls over the Salty Siren. The lanterns gutter, the timbers creak like dying men, and the black water slaps against the hull."
+ },
+ {
+  "id": "1310bb2d",
+  "text": "The weary crew crawl into their hammocks and pull their coats about their ears."
+ },
+ {
+  "id": "76384305",
+  "text": "Everyone, close your eyes. Below decks, a terrible transformation is taking place, bones twisting, fangs breaking through bleeding gums."
+ },
+ {
+  "id": "ec837307",
+  "text": "Werewolves, awaken. Silently choose which sailor will not see the sunrise."
+ },
+ {
+  "id": "e5ccce0c",
+  "text": "The wolves creep back into the dark of the hold, their breath steaming."
+ },
+ {
+  "id": "3a8f15dc",
+  "text": "Clairvoyant, awaken. The old sea spirits murmur in the rigging, and a name rises from the deep."
+ },
+ {
+  "id": "c3af7ff7",
+  "text": "Point to the sailor you believe is a werewolf, and the sea will tell you the truth."
+ },
+ {
+  "id": "425d30db",
+  "text": "The vision drifts away like smoke on the wind. Guardian Angel, awaken."
+ },
+ {
+  "id": "29139965",
+  "text": "Unseen, you hover over the sleeping crew on pale wings, your light dim in the fog."
+ },
+ {
+  "id": "2a9b2d53",
+  "text": "Choose the sailor you will shield from the claws tonight."
+ },
+ {
+  "id": "7f512987",
+  "text": "Before the night truly begins, an older power stirs aboard the ship. Everyone, keep your eyes closed."
+ },
+ {
+  "id": "335213d5",
+  "text": "Cupid, awaken. Choose two souls whose fates will be bound together by an arrow."
+ },
+ {
+  "id": "4851b184",
+  "text": "Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief."
+ },
+ {
+  "id": "edad739d",
+  "text": "The crew gathers on the deck beneath the dripping sails, wary eyes sliding from face to face."
+ },
+ {
+  "id": "dbedff2a",
+  "text": "One of these hard, weathered sailors is a monster. Speak your suspicions, and listen closely, for a liar’s voice always cracks at last."
+ },
+ {
+  "id": "1bbb6302",
+  "text": "The gloom deepens and the plank juts out over the black water, waiting."
+ },
+ {
+  "id": "a49118b9",
+  "text": "The crew can bear no more bloodshed. Point to the one you believe is a werewolf, and cast your vote."
+ },
+ {
+  "id": "ec38afe4",
+  "text": "Grey dawn creeps over the fog-bound deck, and the crew stagger up from below one by one, counting each other with trembling lips."
+ },
+ {
+  "id": "fb58acae",
+  "text": "Every sailor lives. Yet the hatch is scarred with claw marks, and a trail of wet prints leads across the planks to the rail."
+ },
+ {
+  "id": "396ec189",
+  "text": "Something spared the crew tonight, or something shielded them. The hunt is not ended."
+ },
+ {
+  "id": "27ebf06c",
+  "text": "The crew shouts itself hoarse, no two voices agreeing. Cutlasses are drawn and sheathed and drawn again, but no one will walk the plank today."
+ },
+ {
+  "id": "b06a171d",
+  "text": "The fog rolls over the deck like a smothering hand."
+ },
+ {
+  "id": "5468c1d7",
+  "text": "The sun sinks into the sea like a dying ember, and the fog thickens around the ship."
+ },
+ {
+  "id": "4326663d",
+  "text": "Hatches are barred, lanterns turned low, and the crew retreat to their bunks with knives beneath their pillows."
+ },
+ {
+  "id": "a3e4986c",
+  "text": "Night is coming. Pray the morning finds you breathing."
+ },
+ {
+  "id": "a134fa6e",
+  "text": "Out in the fog a ghostly bell tolls, though there is no other ship for miles."
+ },
+ {
+  "id": "40ce52a5",
+  "text": "The ship’s cat has vanished, and a trail of bloody paw prints leads down into the hold."
+ },
+ {
+  "id": "d35d7800",
+  "text": "A violent storm tears at the sails, and in every flash of lightning the crew’s faces look less like men’s."
+ },
+ {
+  "id": "1feeedb9",
+  "text": "The last werewolf lies dead upon the deck, its human face returning in death."
+ },
+ {
+  "id": "bc6c5cc5",
+  "text": "A cold wind tears the fog away, and ahead, at last, a thin line of land appears."
+ },
+ {
+  "id": "a2d34b77",
+  "text": "The Salty Siren is free. The villagers win!"
+ },
+ {
+  "id": "84b333a4",
+  "text": "The last cry fades beneath the black water, and silence takes the ship."
+ },
+ {
+  "id": "8abb737",
+  "text": "The wheel turns by itself, the sails hang torn, and a long howl rolls out across the empty sea."
+ },
+ {
+  "id": "d1f35c77",
+  "text": "The Salty Siren now belongs to the wolves. The werewolves win!"
+ },
+ {
+  "id": "dd7859bf",
+  "text": "Welcome to Moon Base Lupus, a lonely outpost hidden in the grey dust of the lunar south pole, a quarter of a million miles from home."
+ },
+ {
+  "id": "9b7b118d",
+  "text": "The last supply ship has not answered its calls in weeks. The air recyclers wheeze, the corridors flicker, and something slipped aboard in the crates from Earth, something that wears the faces of your crew."
+ },
+ {
+  "id": "8cab4a10",
+  "text": "Gather now, and learn who you can trust."
+ },
+ {
+  "id": "93b76d1d",
+  "text": "The station lights dim to their night cycle, and the walls hum with a low, uneasy vibration."
+ },
+ {
+  "id": "2fdac3cb",
+  "text": "In the stillness of your own thoughts, a secret stirs. Look at your device and learn who you truly are."
+ },
+ {
+  "id": "deb34dce",
+  "text": "Speak of it to no one, for out here a single whisper can be a death sentence."
+ },
+ {
+  "id": "2d0990b8",
+  "text": "The station falls into its night cycle. Emergency lamps cast long red shadows down the empty corridors, and the airlocks hiss softly in the dark."
+ },
+ {
+  "id": "e390ea7",
+  "text": "The weary crew seal themselves in their bunks and listen to their own breathing."
+ },
+ {
+  "id": "4ed0ac0b",
+  "text": "Everyone, close your eyes. Somewhere in the lower decks, a terrible transformation is taking place, bones snapping, claws tearing through glove and sleeve."
+ },
+ {
+  "id": "531cd083",
+  "text": "Werewolves, awaken. Silently choose which crew member will not see the morning cycle."
+ },
+ {
+  "id": "7b81734c",
+  "text": "The wolves slink back into the maintenance shafts, their eyes glowing in the dark."
+ },
+ {
+  "id": "8077e3ee",
+  "text": "Clairvoyant, awaken. Static crawls across every screen, and a faint voice murmurs from the void."
+ },
+ {
+  "id": "164e09ab",
+  "text": "Point to the crew member you believe is a werewolf, and the dark will answer."
+ },
+ {
+  "id": "2e75d98",
+  "text": "The signal dies, leaving only the hum of the reactors. Guardian Angel, awaken."
+ },
+ {
+  "id": "f533e29b",
+  "text": "Unseen, you drift through the sleeping station like a pale light. Choose the one soul you will shield from the claws tonight."
+ },
+ {
+  "id": "ff63e6fa",
+  "text": "Before the night truly begins, an older power stirs within the station."
+ },
+ {
+  "id": "7448c03e",
+  "text": "Everyone, keep your eyes closed. Cupid, awaken. Choose two crew members whose fates will be bound together by an arrow."
+ },
+ {
+  "id": "9598944c",
+  "text": "Lovers, look at your devices to see who holds your heart. If one of you falls, the other will not long survive the grief."
+ },
+ {
+  "id": "dca6e7e7",
+  "text": "The crew assembles in the command hall beneath flickering lights, eyes narrowed, hands near the emergency tools."
+ },
+ {
+  "id": "aa5b8a34",
+  "text": "One of you is a monster. It breathes your air, shares your rations, and plots in silence."
+ },
+ {
+  "id": "56dfe096",
+  "text": "The airlock stands ready, its heavy door open to the endless dark. The crew can bear no more."
+ },
+ {
+  "id": "652d803f",
+  "text": "Point to the one you believe is a werewolf, and cast your vote."
+ },
+ {
+  "id": "90432853",
+  "text": "The morning cycle begins, and the crew gather in the mess hall, pale and silent, counting each other twice."
+ },
+ {
+  "id": "73146b7f",
+  "text": "Every face is accounted for. Yet the corridor doors are scarred by deep gouges, and long claw marks score the glass of the observation deck."
+ },
+ {
+  "id": "9380355f",
+  "text": "Something prowled the station last night, and something stopped it. The hunt is not over."
+ },
+ {
+  "id": "2d591e66",
+  "text": "The crew erupts in angry voices, no two fingers pointing the same way."
+ },
+ {
+  "id": "ff3a688d",
+  "text": "Tempers flare and tools clatter to the floor. No one will be sent into the void today, and somewhere in the walls, something waits patiently."
+ },
+ {
+  "id": "ba8b5fe",
+  "text": "The station dims into its night cycle and the red lamps wake in the corridors."
+ },
+ {
+  "id": "4848829a",
+  "text": "Doors seal, bolts slam home, and the crew retreat to their bunks, clutching what weapons they can find."
+ },
+ {
+  "id": "a7a88f1",
+  "text": "Night is coming. Pray the morning finds you alive."
+ },
+ {
+  "id": "9889615",
+  "text": "A burst of static crosses the comms, and for one moment a voice that is not human laughs."
+ },
+ {
+  "id": "87e2a2f8",
+  "text": "The oxygen readings drop, and every crew member begins to watch the vents."
+ },
+ {
+  "id": "f774d15b",
+  "text": "Something large moves across the surface outside, leaving tracks that look like no machine’s."
+ },
+ {
+  "id": "c2081489",
+  "text": "The last werewolf lies dead in the corridor, its human face returning at last."
+ },
+ {
+  "id": "3c21b262",
+  "text": "The red lights flicker out and the stars shine in through the dome. Far away, a rescue ship answers the long-silent radio."
+ },
+ {
+  "id": "505ee6d4",
+  "text": "Moon Base Lupus is saved. The villagers win!"
+ },
+ {
+  "id": "6a262cd1",
+  "text": "The last cry cuts off, and silence reigns over Moon Base Lupus. The lights fade one by one, the airlocks hang open, and a long howl rolls through the empty corridors."
+ },
+ {
+  "id": "58386f8e",
+  "text": "The station now belongs to the pack. The werewolves win!"
+ },
+ {
+  "id": "30360129",
+  "text": "Welcome to Chateau Frostbite, an old stone lodge clinging to a snow-swept mountainside."
+ },
+ {
+  "id": "21727a79",
+  "text": "A blizzard has buried the road, the telephone lines are dead, and the nearest town is a day’s march through killing cold."
+ },
+ {
+  "id": "ad0d76f0",
+  "text": "The fire burns low, shadows crowd the great hall, and one of the guests huddled around it is not what they seem."
+ },
+ {
+  "id": "98a91044",
+  "text": "Gather close, and learn who you can trust."
+ },
+ {
+  "id": "12faac5d",
+  "text": "The wind howls against the shutters, and the old timbers creak beneath the weight of the snow."
+ },
+ {
+  "id": "19a8c7bd",
+  "text": "In the stillness of your own mind, a secret stirs. Look at your device and learn who you truly are."
+ },
+ {
+  "id": "e8173aa",
+  "text": "Speak of it to no one, for in this lodge a single whisper can be a death sentence."
+ },
+ {
+  "id": "1c6f10fa",
+  "text": "Night falls over Chateau Frostbite. The fire dwindles to embers, the windows frost over, and the wind screams through the pines like a dying woman."
+ },
+ {
+  "id": "bdb50c32",
+  "text": "The guests retreat to their rooms and bar their doors. Everyone, close your eyes."
+ },
+ {
+  "id": "7ace7fed",
+  "text": "Out in the snow, a terrible transformation is taking place, bones twisting, fur bursting through frozen skin, eyes glowing amber in the dark."
+ },
+ {
+  "id": "40a2030e",
+  "text": "Werewolves, awaken. Silently choose which guest will not see the dawn."
+ },
+ {
+  "id": "58208754",
+  "text": "The wolves slip back into the storm, their breath steaming. Clairvoyant, awaken."
+ },
+ {
+  "id": "fd191434",
+  "text": "The frost on the windows forms strange pictures, and a whisper rises from the cold."
+ },
+ {
+  "id": "82c72b1b",
+  "text": "Point to the guest you believe is a werewolf, and the winter will tell you the truth."
+ },
+ {
+  "id": "8f5880a5",
+  "text": "The visions fade like melting snow. Guardian Angel, awaken. Unseen, you drift through the dark halls on pale wings."
+ },
+ {
+  "id": "f3457aa1",
+  "text": "Choose the guest you will shield from the claws tonight."
+ },
+ {
+  "id": "5ccc99e0",
+  "text": "Before the night truly begins, an older power stirs within the lodge. Everyone, keep your eyes closed."
+ },
+ {
+  "id": "5af8dc34",
+  "text": "Cupid, awaken. Choose two guests whose fates will be bound together by an arrow."
+ },
+ {
+  "id": "b6861d42",
+  "text": "The guests gather around the dying fire, eyes darting, voices low and brittle."
+ },
+ {
+  "id": "c7d9690e",
+  "text": "One of the faces in this room belongs to a monster. It warms its hands at your fire, drinks your wine, and plots in silence."
+ },
+ {
+  "id": "391be56",
+  "text": "Speak. Accuse. Defend yourselves. The storm will not wait."
+ },
+ {
+  "id": "afdc4f15",
+  "text": "The wind howls and the fire hisses in the grate. The guests can bear no more blood."
+ },
+ {
+  "id": "634a5990",
+  "text": "Dawn breaks pale over the mountains, and the guests emerge from their rooms one by one, white-lipped and trembling, counting each other like frightened children."
+ },
+ {
+  "id": "8e2014a1",
+  "text": "Every guest lives. Yet the great doors are scored with fresh gouges, and a trail of huge, wet prints circles the lodge before vanishing into the storm."
+ },
+ {
+  "id": "5c32ca8b",
+  "text": "Something turned the beast away tonight. The nightmare is not over."
+ },
+ {
+  "id": "62b4d7a8",
+  "text": "Voices clash and accusations ricochet around the great hall, but no side will yield."
+ },
+ {
+  "id": "382a8ef",
+  "text": "Chairs overturn and tempers snap. No one will be cast into the storm today, and somewhere in the drifts the beast waits."
+ },
+ {
+  "id": "694f134c",
+  "text": "The sun drops behind the peaks and the cold deepens. Doors are barred, curtains drawn, and the guests retreat to their rooms with fire pokers under their pillows."
+ },
+ {
+  "id": "fc7a48e7",
+  "text": "A fresh wall of snow slides across the mountain road, burying the only way out."
+ },
+ {
+  "id": "c88de825",
+  "text": "Somewhere inside the walls, something scratches, patiently, all through the long night."
+ },
+ {
+  "id": "b2ff4dd6",
+  "text": "The grandfather clock stops at midnight, and no one will touch it."
+ },
+ {
+  "id": "32abcdd9",
+  "text": "The last werewolf lies dead in the snow, its human face returning in the cold."
+ },
+ {
+  "id": "4527506d",
+  "text": "The blizzard breaks, and a pale sun spills across the white peaks. Far below, the first plow rumbles up the road."
+ },
+ {
+  "id": "b99f1d50",
+  "text": "Chateau Frostbite is saved. The villagers win!"
+ },
+ {
+  "id": "9ad86c9b",
+  "text": "The last cry is swallowed by the wind, and Chateau Frostbite falls silent."
+ },
+ {
+  "id": "4b46c62e",
+  "text": "The fire dies, the doors swing open to the storm, and a long howl rolls across the snowy peaks."
+ },
+ {
+  "id": "f60351e7",
+  "text": "The lodge belongs to the pack. The werewolves win!"
+ },
+ {
+  "id": "2b40e8c0",
+  "text": "Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood."
+ },
+ {
+  "id": "82bd7e0f",
+  "text": "The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!"
+ },
+ {
+  "id": "cf39e2d1",
+  "text": "Moonhollow sleeps, but something stirs in the dark."
+ },
+ {
+  "id": "d76cf61f",
+  "text": "One heart, bound by the arrow of love, sees the broken body of another and falls to its knees."
+ },
+ {
+  "id": "c9de3381",
+  "text": "A single shuddering breath, a whimper, and the light goes out. Grief has killed what the claws could not."
+ },
+ {
+  "id": "d51d5971",
+  "text": "The loss is too terrible to bear. A lover staggers, and collapses beside their beloved, their heart stopped cold."
+ },
+ {
+  "id": "802bdb15",
+  "text": "Taken by sorrow. Some wounds do not bleed."
+ },
+ {
+  "id": "fc4a50e5",
+  "text": "Dawn crawls over Moonhollow, and with it comes a scream from the lane by the mill."
+ },
+ {
+  "id": "5520f4a7",
+  "text": "One of you did not survive the night. A cottage door hangs in splinters, and a trail of crimson drags across the floor and out into the yard."
+ },
+ {
+  "id": "5074b8e7",
+  "text": "There, half buried in the trampled mud, lies what the beast has left, eyes still wide with terror."
+ },
+ {
+  "id": "b40acaed",
+  "text": "This was the work of a monster, and it walks among you still."
+ },
+ {
+  "id": "e4ac9bf9",
+  "text": "A bell tolls in the grey morning, slow and mournful. In the barn behind the old tavern the villagers find one of their own, or rather what the beast has left."
+ },
+ {
+  "id": "98457831",
+  "text": "Fresh blood drips from the rafters and the straw is soaked black. A hand lies near the door, fingers curled as though still clawing for escape."
+ },
+ {
+  "id": "987c04ad",
+  "text": "The village will dig a grave today. Whatever did this took its time, and it enjoyed it."
+ },
+ {
+  "id": "81c2cf5b",
+  "text": "The rooster never crows this morning, for it lies headless on a silent doorstep."
+ },
+ {
+  "id": "31806c04",
+  "text": "Inside, the room is a ruin: the table splintered, the hearth overturned, blood smeared in long red streaks down the walls."
+ },
+ {
+  "id": "6a99e493",
+  "text": "Beneath the stairs they find the body, jaw wrenched open and chest hollowed out."
+ },
+ {
+  "id": "fda9d43c",
+  "text": "The stench of wet fur still hangs in the air. The wolves have tasted blood, and they will want more."
+ },
+ {
+  "id": "a1dc26a0",
+  "text": "The crowd drags the condemned to the gallows as the church bell tolls."
+ },
+ {
+  "id": "140a9616",
+  "text": "The noose is drawn tight, the trapdoor drops, and the body jerks and twists against the dark sky until at last it hangs still."
+ },
+ {
+  "id": "1ac51ff8",
+  "text": "Silence falls over the square. The truth is known now, and it cannot be undone."
+ },
+ {
+  "id": "f58ccbc4",
+  "text": "The villagers shuffle home, and not one of them can say whether justice was done."
+ },
+ {
+  "id": "a330fde0",
+  "text": "With torches roaring and voices raised, the mob hauls its choice up onto the scaffold."
+ },
+ {
+  "id": "7558993",
+  "text": "They plead, they curse, they weep, but the rope does not listen. A sharp crack, a final shudder, and the pleading is gone."
+ },
+ {
+  "id": "1f1aa86f",
+  "text": "The truth is revealed at last. Guilty or innocent, they will never speak again."
+ },
+ {
+  "id": "8296c4b5",
+  "text": "Dawn drags itself over the horizon in grey and sickly light, and a cry rings out from below decks."
+ },
+ {
+  "id": "20a93d39",
+  "text": "Someone has died, and not by storm or sickness. The hatch to the crew quarters lies torn from its hinges, and the planks are slick with blood."
+ },
+ {
+  "id": "48cba1e5",
+  "text": "In a heap beside the overturned table lie the broken remains of a sailor, ribs cracked open and the face unrecognizable."
+ },
+ {
+  "id": "607ae6de",
+  "text": "No wave or reef did this. A werewolf walks the decks of the Salty Siren."
+ },
+ {
+  "id": "1ffc0c52",
+  "text": "A gull screams over the mast as the morning watch looks up and freezes."
+ },
+ {
+  "id": "aa9a8b05",
+  "text": "Something hangs in the rigging, and it used to be one of the crew. Blood drips from the ropes like rain, and hardened sailors vomit over the rail."
+ },
+ {
+  "id": "875b9a0c",
+  "text": "The thing that did this climbed, it dragged, and it dined, and it is still aboard."
+ },
+ {
+  "id": "f16bcdb4",
+  "text": "The ship’s bell rings out in the pale dawn, tolling for the dead. In the galley a body lies sprawled across the butcher’s table, the walls and ceiling spattered with blood."
+ },
+ {
+  "id": "d04c428",
+  "text": "The throat is a gaping ruin and one arm has been gnawed to the bone. The cold stench of wet fur lingers in the air."
+ },
+ {
+  "id": "55970606",
+  "text": "The wolves do not fear the sea, and the sea offers no escape."
+ },
+ {
+  "id": "d9cb201e",
+  "text": "The crew drag the accused to the end of the plank with the cold sea roaring below."
+ },
+ {
+  "id": "490e9e41",
+  "text": "A cutlass point prods them forward, and then they are gone: a splash, a scream cut short, a swirl of foam."
+ },
+ {
+  "id": "3e415dc5",
+  "text": "The waves close over them, and the ship sails on, carrying its doubts."
+ },
+ {
+  "id": "6d10388f",
+  "text": "With a rope about their wrists and a prayer on their lips, the accused is marched out upon the plank."
+ },
+ {
+  "id": "a6376e46",
+  "text": "Silence falls over the deck as the ship rocks. A shove, a plunge, and the black water swallows them whole."
+ },
+ {
+  "id": "68eec28c",
+  "text": "Bubbles rise and burst, and the sea keeps its secrets."
+ },
+ {
+  "id": "591938c5",
+  "text": "The morning cycle begins with an alarm, shrill and endless. Someone has died, and not from any malfunction."
+ },
+ {
+  "id": "61dd1ce1",
+  "text": "The door to the crew quarters has been ripped from its rails, and the floor is slick with blood that smears across the bulkheads in long, frantic streaks."
+ },
+ {
+  "id": "d7d26aeb",
+  "text": "In the corner, folded against the wall, lies what is left of a friend, the face frozen in a scream."
+ },
+ {
+  "id": "f1d09bf7",
+  "text": "No machine and no accident did this. A werewolf is loose on Moon Base Lupus."
+ },
+ {
+  "id": "625a1990",
+  "text": "An airlock cycles open at dawn, and the crew finds a body sprawled against the inner door, the suit torn open, the helmet cracked and filled with blood."
+ },
+ {
+  "id": "d93305ef",
+  "text": "Red droplets drift in the cold air from the vents. Something with claws, and teeth, and terrible patience hunts these corridors."
+ },
+ {
+  "id": "a01a1fa7",
+  "text": "A scream echoes through the hydroponics bay as the morning shift arrives."
+ },
+ {
+  "id": "2e153f23",
+  "text": "The plants are trampled and the water tanks are stained pink. Among the ruined greenery lie the remains of one of the crew, a trail of blood leading into the dark of the vents."
+ },
+ {
+  "id": "380e0152",
+  "text": "The thing in the station walls has fed. It is hungry still, and it is close."
+ },
+ {
+  "id": "3212b962",
+  "text": "The crew drag their choice to the airlock as the warning lights pulse."
+ },
+ {
+  "id": "1aca6b9c",
+  "text": "The inner door seals with a thud, and the outer door opens with a shuddering roar."
+ },
+ {
+  "id": "10667f3f",
+  "text": "For a moment hands claw at the glass, then the void takes them, tumbling into the silent grey dust."
+ },
+ {
+  "id": "b4a52afb",
+  "text": "The airlock cycles shut, and no one speaks."
+ },
+ {
+  "id": "adb39225",
+  "text": "Without a word the crew shove the accused into the airlock. The seal hisses, the lights flash red, and the vacuum rips them from the station in a spray of frost and breath."
+ },
+ {
+  "id": "6c8c6e04",
+  "text": "Space keeps its own silence, and offers no answers."
+ },
+ {
+  "id": "b6d05f72",
+  "text": "Grey dawn seeps across the mountains, and a scream shatters the silence of the lodge."
+ },
+ {
+  "id": "cf66f567",
+  "text": "Someone has died, and not by cold or accident. A bedroom door hangs in splinters, and blood is sprayed across the walls and the white sheets in great ragged arcs."
+ },
+ {
+  "id": "89a9375c",
+  "text": "In the tangle of the bed lies one of the guests, throat torn out and chest ripped open."
+ },
+ {
+  "id": "6ccd5cce",
+  "text": "No wild animal did this. A werewolf walks the halls of Chateau Frostbite."
+ },
+ {
+  "id": "448cf483",
+  "text": "Morning comes pale and cruel, and a trail of blood leads from the lodge across the snow."
+ },
+ {
+  "id": "72762587",
+  "text": "At its end, half buried in a crimson drift, the guests find one of their own."
+ },
+ {
+  "id": "c8749c45",
+  "text": "A scattering of bones, a shred of coat, one gloved hand still clutching at the white."
+ },
+ {
+  "id": "31a54446",
+  "text": "The snow has already begun to cover the scene, but nothing will cover the truth."
+ },
+ {
+  "id": "215fdbcc",
+  "text": "The beast is among you, and the road is closed."
+ },
+ {
+  "id": "6f448560",
+  "text": "The grandfather clock strikes dawn, and a guest stumbles into the great hall, white-faced and shaking."
+ },
+ {
+  "id": "9128068f",
+  "text": "They have found a body in the cellar, opened from throat to belly, the stone floor swimming in blood."
+ },
+ {
+  "id": "50583679",
+  "text": "The beast fed well tonight, and it is in no hurry to leave."
+ },
+ {
+  "id": "287aaef6",
+  "text": "The guests drag their choice out into the howling blizzard, to the edge of the frozen cliff."
+ },
+ {
+  "id": "c21989a9",
+  "text": "A hand shoves, and the dark swallows them with a single long scream. A faint crash echoes up from the rocks below."
+ },
+ {
+  "id": "50c0d985",
+  "text": "The wind carries the sound away, and no one is certain they did the right thing."
+ },
+ {
+  "id": "616d4c9",
+  "text": "Without a word the guests force the accused through the doors and into the storm, and bar the door behind them."
+ },
+ {
+  "id": "e9b023ea",
+  "text": "Fists pound the wood, the pleas rising, then fading, then silent beneath the roar of the wind."
+ },
+ {
+  "id": "a8f8c116",
+  "text": "By morning the cold will have decided the rest."
+ }
+]

@@ -33,7 +33,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
 <label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.7.1</p>
+<p class="m c" id="ver">Game version 1.8.0</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -72,9 +72,9 @@ function loadVoices(){
   const saved=ls('ww-voice')||'';
   if(saved.startsWith('k:')){useK=true;kkVoice=saved.slice(2)}
   if(saved==='c:cb')useC=true;
-  if(saved==='p:pre'){usePre=true;pingC()}
+  if(saved==='p:pre'||!saved){usePre=true;if(/^(localhost|127\.)/.test(location.hostname))pingC()}
   vObj=voices.find(v=>v.name===saved)||voices[0]||null;
-  const po=`<option value="p:pre" ${usePre?'selected':''}>🎙 Pre-recorded narrator (your voice file)</option>`;
+  const po=`<option value="p:pre" ${usePre?'selected':''}>🎙 Recorded narrator</option>`;
   const co=`<option value="c:cb" ${useC&&!usePre?'selected':''}>🎙 Chatterbox (on this computer)</option>`;
   const ko=KOK.map(([id,l])=>`<option value="k:${id}" ${!useC&&!usePre&&useK&&kkVoice===id?'selected':''}>🎙 AI voice: ${l}</option>`);
   const bo=voices.map(v=>`<option value="${esc(v.name)}" ${!useK&&!useC&&!usePre&&vObj&&v.name===vObj.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`);
@@ -118,7 +118,7 @@ function prefetchK(){
   klo.splice(0).forEach(e=>kcache.delete(e.key));
   const n=(STORIES[st]||STORIES.moon).N,out=[];
   const add=x=>{if(typeof x==='string')out.push(x);else if(Array.isArray(x))x.forEach(add)};
-  ['welcome','reveal','wolves','seer','doc','cupid','day','vote','spared','tie','dusk','beats','winV','winW'].forEach(k=>add(n[k]));
+  ['welcome','reveal','wolves','seer','doc','cupid','day','vote','dead','hang','spared','tie','dusk','beats','winV','winW'].forEach(k=>add(n[k]));
   out.forEach(t=>chunksOf(t).forEach(l=>kget(l,false)));
 }
 function stopK(){kSrcs.forEach(x=>{try{x.stop()}catch(e){}});kSrcs=[];kNext=0;khi.splice(0).forEach(e=>kcache.delete(e.key))}
@@ -165,8 +165,8 @@ const pcache=new Map();
 function pget(line){
   if(pcache.has(line))return pcache.get(line);
   const pr=(async()=>{
-    try{
-      const r=await fetch('voice/'+fnv(line)+'.wav');
+    for(const ext of ['.mp3','.wav'])try{
+      const r=await fetch('voice/'+fnv(line)+ext);
       if(r.ok){kac=kac||new (window.AudioContext||window.webkitAudioContext)();const b=await kac.decodeAudioData(await r.arrayBuffer());return {audio:b.getChannelData(0).slice(),sr:b.sampleRate}}
     }catch(e){}
     if(cLive){try{return await cfetch(line)}catch(e){}}
@@ -174,19 +174,13 @@ function pget(line){
   })();
   pcache.set(line,pr);return pr;
 }
-const sayBrowser=(text,my)=>new Promise(res=>{
-  if(my!==spk)return res();
-  try{const u=new SpeechSynthesisUtterance(text);if(vObj)u.voice=vObj;u.rate=.95*spd;u.pitch=.8;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}
-});
-async function speakP(parts,my){
-  const lines=chunkify(parts.map(x=>x.trim()).filter(Boolean));kNext=0;
+async function speakP(segs,my){
+  const lines=segs.flatMap(chunksOf);kNext=0;
   const jobs=lines.map(l=>pget(l));
   for(let i=0;i<lines.length;i++){
     const a=await jobs[i];if(my!==spk)return;
     if(a){schedBuf(a);continue}
-    const wait=Math.max(0,(kNext-(kac?kac.currentTime:0)))*1000;
-    if(wait)await new Promise(r=>setTimeout(r,wait));if(my!==spk)return;
-    await sayBrowser(lines[i],my);kNext=0;
+    console.warn('No recording for:',lines[i]); // stay silent rather than switch to a robotic voice
   }
 }
 async function pingC(){try{const c=new AbortController();setTimeout(()=>c.abort(),1500);const r=await fetch(cURL+'/health',{signal:c.signal});cLive=r.ok}catch(e){cLive=false}}
@@ -214,7 +208,7 @@ async function prefetchC(){
   const st=(V&&V.story)||(G&&G.story)||'moon',key=st+'|c';if(cpf===key)return;cpf=key;
   const n=(STORIES[st]||STORIES.moon).N,out=[];
   const add=x=>{if(typeof x==='string')out.push(x);else if(Array.isArray(x))x.forEach(add)};
-  ['welcome','reveal','wolves','seer','doc','cupid','day','vote','spared','tie','dusk','beats','winV','winW'].forEach(k=>add(n[k]));
+  ['welcome','reveal','wolves','seer','doc','cupid','day','vote','dead','hang','spared','tie','dusk','beats','winV','winW'].forEach(k=>add(n[k]));
   for(const t of out)for(const l of chunksOf(t)){if(!useC)return;try{await cfetch(l)}catch(e){return}}
 }
 function cfail(m){useC=false;kst(m||'Couldn’t reach the Chatterbox program, so the standard voice is used.')}
@@ -222,18 +216,19 @@ const TEST='Moonhollow sleeps, but something stirs in the dark.';
 $('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1.15;ls('ww-spd',e.target.value);prefetchK();speak(TEST)};
 $('vsel').onchange=e=>{
   const val=e.target.value;ls('ww-voice',val);
-  if(val==='p:pre'){usePre=true;useC=false;useK=false;spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kst('Looking for your voice files…');pingC().then(()=>pget(TEST)).then(a=>{kst(a?'Pre-recorded voice ready 🎙'+(cLive?' (Chatterbox helping with name lines)':' (name lines use the standard voice)'):'No voice files found yet, so the standard voice is used.');speak(TEST)});return}
+  if(val==='p:pre'){usePre=true;useC=false;useK=false;spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kst('Looking for your voice files…');(/^(localhost|127\.)/.test(location.hostname)?pingC():Promise.resolve()).then(()=>pget(TEST)).then(a=>{kst(a?'Pre-recorded voice ready 🎙'+(cLive?' (Chatterbox helping with name lines)':''):'No voice files found yet, so the standard voice is used.');speak(TEST)});return}
   usePre=false;
   if(val==='c:cb'){useC=true;cLive=true;useK=false;cpf='';spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kst('Contacting Chatterbox on this computer…');cfetch(TEST).then(()=>{kst('Chatterbox ready 🎙');speak(TEST);prefetchC()}).catch(()=>{cfail('Couldn’t reach the Chatterbox program. Is it running? See the setup steps.')});return}
   useC=false;
   if(val.startsWith('k:')){useK=true;kkVoice=val.slice(2);spk++;stopK();try{speechSynthesis.cancel()}catch(x){}kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();kkLoad().then(()=>{if(kkState==='ready'){prefetchK();speak(TEST)}})}
   else{useK=false;vObj=voices.find(v=>v.name===val)||vObj;speak(TEST)}
 };
-function speak(t){
+function speak(said){
+  const segs=[].concat(said),t=segs.join(' ');
   try{speechSynthesis.cancel()}catch(e){}
   const my=++spk,parts=t.match(/[^.!?]+[.!?]+["”’]*|[^.!?]+$/g)||[t];let i=0;
   stopK();
-  if(usePre){speakP(parts,my).catch(e=>{console.error(e);usePre=false;kst('Pre-recorded voice failed, using the standard voice.');speak(t)});return}
+  if(usePre){speakP(segs,my).catch(e=>{console.error(e);usePre=false;kst('Pre-recorded voice failed, using the standard voice.');speak(t)});return}
   if(useC){speakC(parts,my).catch(e=>{console.error(e);cfail();speak(t)});return}
   if(useK&&kkState==='off')kkLoad();
   if(useK&&kkState==='ready'){speakK(parts,my).catch(e=>{console.error(e);kkState='failed';kst('The AI voice stopped working, so the standard voice is used.');speak(t)});return}
@@ -243,7 +238,7 @@ function speak(t){
   },150);
 }
 function vtl(){$('vt').textContent=voice?'🔊 Narrator on':'🔈 Narrator off';$('vs').style.display=voice?'block':'none'}
-$('vt').onclick=()=>{voice=!voice;vtl();if(voice){kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();if(useK)kkLoad()}if(voice&&V)speak(V.narr);else{spk++;stopK();try{speechSynthesis.cancel()}catch(e){}}};vtl();
+$('vt').onclick=()=>{voice=!voice;vtl();if(voice){kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();if(useK)kkLoad()}if(voice&&V)speak(V.segs||V.narr);else{spk++;stopK();try{speechSynthesis.cancel()}catch(e){}}};vtl();
 function ambStart(){
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   const m=ac.createGain();m.gain.value=0;m.gain.linearRampToValueAtTime(.07,ac.currentTime+3);m.connect(ac.destination);
@@ -253,7 +248,7 @@ function ambStart(){
 }
 function aml(){$('am').textContent=amb?'🌙 Ambience on':'🌙 Ambience off'}
 $('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart()}else{ambNodes&&ambNodes.stop()}};aml();
-function onNarr(v){prefetchK();prefetchC();if(voice)speak(v.narr)}
+function onNarr(v){prefetchK();prefetchC();if(voice)speak(v.segs||v.narr)}
 
 /* ---------- Landing ---------- */
 function landing(msg){
@@ -279,19 +274,19 @@ const N0={
   `The howling fades into the trees. Clairvoyant, open your eyes. Your vision swims with smoke and blood, and a thousand faces drift past. Choose one of them, and the truth will be shown to you.`],
  doc:[`The visions fade and the night grows heavy. Guardian Angel, awaken. Unseen, you drift above the sleeping village on pale wings. Choose the one soul you will shield from the claws of the dark tonight.`,
   `A hush falls over the rooftops. Guardian Angel, spread your wings. Somewhere below, a victim lies sleeping, unknowing. Choose who you will guard until dawn.`],
- dead:(n,r)=>pick([
-  `Dawn crawls over Moonhollow, and with it comes a scream from the lane by the mill. Someone has died, and not by any natural hand. The door of ${n}’s cottage hangs in splinters, and a trail of crimson drags across the floor and out into the yard. There, half buried in the trampled mud, lies what remains of ${n}, torn open from throat to belly, eyes still wide with terror. Villagers weep and retch. They were ${A(r)}. This was the work of a monster, and it walks among you still.`,
-  `A bell tolls in the grey morning, slow and mournful. In the barn behind the old tavern the villagers find ${n}, or rather what the beast has left. Fresh blood drips from the rafters and the straw is soaked black. A hand lies near the door, fingers curled as though still clawing for escape. The rest is scattered in ruin. The village will bury ${A(r)} today. Whatever did this took its time, and it enjoyed it.`,
-  `The rooster never crows this morning, for it lies headless on the doorstep of ${n}’s house. Inside, the room is a ruin: the table splintered, the hearth overturned, blood smeared in long red streaks down the walls. They find ${n} beneath the stairs, jaw wrenched open and chest hollowed out, ${A(r)} no more. The stench of wet fur still hangs in the air. The wolves have tasted blood, and they will want more.`]),
+ dead:[
+   `Dawn crawls over Moonhollow, and with it comes a scream from the lane by the mill. One of you did not survive the night. A cottage door hangs in splinters, and a trail of crimson drags across the floor and out into the yard. There, half buried in the trampled mud, lies what the beast has left, eyes still wide with terror. This was the work of a monster, and it walks among you still.`,
+   `A bell tolls in the grey morning, slow and mournful. In the barn behind the old tavern the villagers find one of their own, or rather what the beast has left. Fresh blood drips from the rafters and the straw is soaked black. A hand lies near the door, fingers curled as though still clawing for escape. The village will dig a grave today. Whatever did this took its time, and it enjoyed it.`,
+   `The rooster never crows this morning, for it lies headless on a silent doorstep. Inside, the room is a ruin: the table splintered, the hearth overturned, blood smeared in long red streaks down the walls. Beneath the stairs they find the body, jaw wrenched open and chest hollowed out. The stench of wet fur still hangs in the air. The wolves have tasted blood, and they will want more.`],
  spared:[`The first grey light of dawn creeps over the rooftops, and for once no scream rises. Deep gouges mar a doorframe at the edge of the village, and wet paw prints circle a cottage before vanishing into the trees. Something turned the beast away in the night. Moonhollow lives, but for how long?`,
   `Dawn breaks over the hollow, and the villagers emerge one by one, pale and trembling, counting each other like frightened children. Every face is accounted for. Yet claw marks score the wall of a house, and the earth beneath its window is churned as if by a fierce struggle with an unseen hand. Tonight’s hunt has failed. The monsters will not forget.`],
  day:[`The villagers gather in the square, eyes darting, hands clenched around pitchforks and prayers. One of the faces in this crowd belongs to a monster. It smiles with the rest, mourns with the rest, and plots in silence. Speak. Accuse. Defend yourselves. Time is running out.`,
   `Whispers spread like fire through the dry thatch of Moonhollow. Neighbors who shared bread yesterday now measure each other with cold suspicion. Somewhere among you a murderer lies in plain sight. Make your accusations, and weigh every answer.`],
  vote:[`The torches are lit and the gallows stands waiting in the square. The village can bear no more blood. Point your finger at the one you believe is a werewolf, and cast your vote.`,
   `The time for words is ended. A rope hangs from the gallows beam, swaying in the cold wind. Choose who will answer for the horrors of the night, and vote.`],
- hang:(n,r)=>pick([
-  `The crowd drags ${n} to the gallows as the church bell tolls. The noose is drawn tight, the trapdoor drops, and the body jerks and twists against the dark sky until at last it hangs still. Silence falls over the square. They were ${A(r)}. The villagers shuffle home, and not one of them can say whether justice was done.`,
-  `With torches roaring and voices raised, the mob hauls ${n} up onto the scaffold. They plead, they curse, they weep, but the rope does not listen. A sharp crack, a final shudder, and the pleading is gone. The truth is revealed at last: ${n} was ${A(r)}. Guilty or innocent, they will never speak again.`]),
+ hang:[
+   `The crowd drags the condemned to the gallows as the church bell tolls. The noose is drawn tight, the trapdoor drops, and the body jerks and twists against the dark sky until at last it hangs still. Silence falls over the square. The truth is known now, and it cannot be undone. The villagers shuffle home, and not one of them can say whether justice was done.`,
+   `With torches roaring and voices raised, the mob hauls its choice up onto the scaffold. They plead, they curse, they weep, but the rope does not listen. A sharp crack, a final shudder, and the pleading is gone. The truth is revealed at last. Guilty or innocent, they will never speak again.`],
  tie:[`The square erupts into shouting, accusations flung like stones, and no side will yield. The torches gutter as the crowd breaks apart in angry confusion. No one will hang today, and somewhere in the trees the beast is surely laughing.`],
  dusk:[`The sun bleeds out behind the hills and the long shadows reach for the village once more. Doors are bolted, shutters nailed, children hushed in the dark. Night is coming. Return to your homes, and pray you wake again.`],
  winV:[`The last of the beasts lies broken in the mud, its human face returning in death. A cold dawn breaks over Moonhollow, and the surviving villagers weep in the ruins of their home. The nightmare is over, and the village will never be the same. The villagers win!`],
@@ -307,16 +302,16 @@ const STORIES={
   wolves:[`Night falls over the Salty Siren. The lanterns gutter, the timbers creak like dying men, and the black water slaps against the hull. The weary crew crawl into their hammocks and pull their coats about their ears. Everyone, close your eyes. Below decks, a terrible transformation is taking place, bones twisting, fangs breaking through bleeding gums. Werewolves, awaken. Silently choose which sailor will not see the sunrise.`],
   seer:[`The wolves creep back into the dark of the hold, their breath steaming. Clairvoyant, awaken. The old sea spirits murmur in the rigging, and a name rises from the deep. Point to the sailor you believe is a werewolf, and the sea will tell you the truth.`],
   doc:[`The vision drifts away like smoke on the wind. Guardian Angel, awaken. Unseen, you hover over the sleeping crew on pale wings, your light dim in the fog. Choose the sailor you will shield from the claws tonight.`],
-  dead:(n,r)=>pick([
-   `Dawn drags itself over the horizon in grey and sickly light, and a cry rings out from below decks. Someone has died, and not by storm or sickness. The hatch to the crew quarters lies torn from its hinges, and the planks are slick with blood. Hammocks are shredded, lanterns smashed, and long claw marks gouge the beams. There, in a heap beside the overturned table, lie the broken remains of ${n}, ribs cracked open and the face unrecognizable. They were ${A(r)}. No wave or reef did this. A werewolf walks the decks of the Salty Siren.`,
-   `A gull screams over the mast as the morning watch discovers ${n} hanging in the rigging, or what remains of them. The body is split from collar to hip, entrails spilling onto the deck in a steaming crimson tide. Blood drips from the ropes like rain, and the crew vomits over the rail. They were ${A(r)}. The thing that did this climbed, it dragged, and it dined, and it is still aboard.`,
-   `The ship’s bell rings out in the pale dawn, tolling for the dead. In the galley the crew find ${n} sprawled across the butcher’s table, the walls and ceiling spattered with blood. Their throat is a gaping ruin and one arm has been gnawed to the bone. The cold stench of wet fur lingers in the air. ${Ac(r)}, lost to the beast. The wolves do not fear the sea, and the sea offers no escape.`]),
+  dead:[
+   `Dawn drags itself over the horizon in grey and sickly light, and a cry rings out from below decks. Someone has died, and not by storm or sickness. The hatch to the crew quarters lies torn from its hinges, and the planks are slick with blood. In a heap beside the overturned table lie the broken remains of a sailor, ribs cracked open and the face unrecognizable. No wave or reef did this. A werewolf walks the decks of the Salty Siren.`,
+   `A gull screams over the mast as the morning watch looks up and freezes. Something hangs in the rigging, and it used to be one of the crew. Blood drips from the ropes like rain, and hardened sailors vomit over the rail. The thing that did this climbed, it dragged, and it dined, and it is still aboard.`,
+   `The ship’s bell rings out in the pale dawn, tolling for the dead. In the galley a body lies sprawled across the butcher’s table, the walls and ceiling spattered with blood. The throat is a gaping ruin and one arm has been gnawed to the bone. The cold stench of wet fur lingers in the air. The wolves do not fear the sea, and the sea offers no escape.`],
   spared:[`Grey dawn creeps over the fog-bound deck, and the crew stagger up from below one by one, counting each other with trembling lips. Every sailor lives. Yet the hatch is scarred with claw marks, and a trail of wet prints leads across the planks to the rail. Something spared the crew tonight, or something shielded them. The hunt is not ended.`],
   day:[`The crew gathers on the deck beneath the dripping sails, wary eyes sliding from face to face. One of these hard, weathered sailors is a monster. Speak your suspicions, and listen closely, for a liar’s voice always cracks at last.`],
   vote:[`The gloom deepens and the plank juts out over the black water, waiting. The crew can bear no more bloodshed. Point to the one you believe is a werewolf, and cast your vote.`],
-  hang:(n,r)=>pick([
-   `The crew drag ${n} to the end of the plank with the cold sea roaring below. A cutlass point prods them forward, and then they are gone: a splash, a scream cut short, a swirl of foam. They were ${A(r)}. The waves close over them, and the ship sails on, carrying its doubts.`,
-   `With a rope about their wrists and a prayer on their lips, ${n} is marched out upon the plank. Silence falls over the deck as the ship rocks. A shove, a plunge, and the black water swallows them whole. They were ${A(r)}. Bubbles rise and burst, and the sea keeps its secrets.`]),
+  hang:[
+   `The crew drag the accused to the end of the plank with the cold sea roaring below. A cutlass point prods them forward, and then they are gone: a splash, a scream cut short, a swirl of foam. The waves close over them, and the ship sails on, carrying its doubts.`,
+   `With a rope about their wrists and a prayer on their lips, the accused is marched out upon the plank. Silence falls over the deck as the ship rocks. A shove, a plunge, and the black water swallows them whole. Bubbles rise and burst, and the sea keeps its secrets.`],
   tie:[`The crew shouts itself hoarse, no two voices agreeing. Cutlasses are drawn and sheathed and drawn again, but no one will walk the plank today. The fog rolls over the deck like a smothering hand.`],
   dusk:[`The sun sinks into the sea like a dying ember, and the fog thickens around the ship. Hatches are barred, lanterns turned low, and the crew retreat to their bunks with knives beneath their pillows. Night is coming. Pray the morning finds you breathing.`],
   winV:[`The last werewolf lies dead upon the deck, its human face returning in death. A cold wind tears the fog away, and ahead, at last, a thin line of land appears. The Salty Siren is free. The villagers win!`],
@@ -329,16 +324,16 @@ const STORIES={
   wolves:[`The station falls into its night cycle. Emergency lamps cast long red shadows down the empty corridors, and the airlocks hiss softly in the dark. The weary crew seal themselves in their bunks and listen to their own breathing. Everyone, close your eyes. Somewhere in the lower decks, a terrible transformation is taking place, bones snapping, claws tearing through glove and sleeve. Werewolves, awaken. Silently choose which crew member will not see the morning cycle.`],
   seer:[`The wolves slink back into the maintenance shafts, their eyes glowing in the dark. Clairvoyant, awaken. Static crawls across every screen, and a faint voice murmurs from the void. Point to the crew member you believe is a werewolf, and the dark will answer.`],
   doc:[`The signal dies, leaving only the hum of the reactors. Guardian Angel, awaken. Unseen, you drift through the sleeping station like a pale light. Choose the one soul you will shield from the claws tonight.`],
-  dead:(n,r)=>pick([
-   `The morning cycle begins with an alarm, shrill and endless. Someone has died, and not from any malfunction. The door to the crew quarters has been ripped from its rails, and the floor is slick with blood that smears across the bulkheads in long, frantic streaks. Torn clothing lies scattered among shattered equipment. In the corner, folded against the wall, lies what is left of ${n}, the chest cracked open and the face frozen in a scream. They were ${A(r)}. No machine and no accident did this. A werewolf is loose on Moon Base Lupus.`,
-   `An airlock cycles open at dawn, and the crew finds ${n} sprawled against the inner door, the suit torn open and the flesh within shredded, the helmet cracked and filled with blood. Red droplets drift in the cold air from the vents. They were ${A(r)}. Something with claws, and teeth, and terrible patience hunts these corridors.`,
-   `A scream echoes through the hydroponics bay as the morning shift arrives. The plants are trampled and the water tanks are stained pink. Among the ruined greenery lie the remains of ${n}, dragged in pieces across the floor, a trail of blood leading into the dark of the vents. ${Ac(r)}, taken by the thing in the station walls. It is hungry, and it is close.`]),
+  dead:[
+   `The morning cycle begins with an alarm, shrill and endless. Someone has died, and not from any malfunction. The door to the crew quarters has been ripped from its rails, and the floor is slick with blood that smears across the bulkheads in long, frantic streaks. In the corner, folded against the wall, lies what is left of a friend, the face frozen in a scream. No machine and no accident did this. A werewolf is loose on Moon Base Lupus.`,
+   `An airlock cycles open at dawn, and the crew finds a body sprawled against the inner door, the suit torn open, the helmet cracked and filled with blood. Red droplets drift in the cold air from the vents. Something with claws, and teeth, and terrible patience hunts these corridors.`,
+   `A scream echoes through the hydroponics bay as the morning shift arrives. The plants are trampled and the water tanks are stained pink. Among the ruined greenery lie the remains of one of the crew, a trail of blood leading into the dark of the vents. The thing in the station walls has fed. It is hungry still, and it is close.`],
   spared:[`The morning cycle begins, and the crew gather in the mess hall, pale and silent, counting each other twice. Every face is accounted for. Yet the corridor doors are scarred by deep gouges, and long claw marks score the glass of the observation deck. Something prowled the station last night, and something stopped it. The hunt is not over.`],
   day:[`The crew assembles in the command hall beneath flickering lights, eyes narrowed, hands near the emergency tools. One of you is a monster. It breathes your air, shares your rations, and plots in silence. Speak. Accuse. Defend yourselves. Time is running out.`],
   vote:[`The airlock stands ready, its heavy door open to the endless dark. The crew can bear no more. Point to the one you believe is a werewolf, and cast your vote.`],
-  hang:(n,r)=>pick([
-   `The crew drag ${n} to the airlock as the warning lights pulse. The inner door seals with a thud, and the outer door opens with a shuddering roar. For a moment ${n} claws at the glass, then the void takes them, tumbling into the silent grey dust. They were ${A(r)}. The airlock cycles shut, and no one speaks.`,
-   `Without a word the crew shove ${n} into the airlock. The seal hisses, the lights flash red, and the vacuum rips them from the station in a spray of frost and breath. They were ${A(r)}. Space keeps its own silence, and offers no answers.`]),
+  hang:[
+   `The crew drag their choice to the airlock as the warning lights pulse. The inner door seals with a thud, and the outer door opens with a shuddering roar. For a moment hands claw at the glass, then the void takes them, tumbling into the silent grey dust. The airlock cycles shut, and no one speaks.`,
+   `Without a word the crew shove the accused into the airlock. The seal hisses, the lights flash red, and the vacuum rips them from the station in a spray of frost and breath. Space keeps its own silence, and offers no answers.`],
   tie:[`The crew erupts in angry voices, no two fingers pointing the same way. Tempers flare and tools clatter to the floor. No one will be sent into the void today, and somewhere in the walls, something waits patiently.`],
   dusk:[`The station dims into its night cycle and the red lamps wake in the corridors. Doors seal, bolts slam home, and the crew retreat to their bunks, clutching what weapons they can find. Night is coming. Pray the morning finds you alive.`],
   winV:[`The last werewolf lies dead in the corridor, its human face returning at last. The red lights flicker out and the stars shine in through the dome. Far away, a rescue ship answers the long-silent radio. Moon Base Lupus is saved. The villagers win!`],
@@ -351,16 +346,16 @@ const STORIES={
   wolves:[`Night falls over Chateau Frostbite. The fire dwindles to embers, the windows frost over, and the wind screams through the pines like a dying woman. The guests retreat to their rooms and bar their doors. Everyone, close your eyes. Out in the snow, a terrible transformation is taking place, bones twisting, fur bursting through frozen skin, eyes glowing amber in the dark. Werewolves, awaken. Silently choose which guest will not see the dawn.`],
   seer:[`The wolves slip back into the storm, their breath steaming. Clairvoyant, awaken. The frost on the windows forms strange pictures, and a whisper rises from the cold. Point to the guest you believe is a werewolf, and the winter will tell you the truth.`],
   doc:[`The visions fade like melting snow. Guardian Angel, awaken. Unseen, you drift through the dark halls on pale wings. Choose the guest you will shield from the claws tonight.`],
-  dead:(n,r)=>pick([
-   `Grey dawn seeps across the mountains, and a scream shatters the silence of the lodge. Someone has died, and not by cold or accident. The door of ${n}’s room hangs in splinters, and blood is sprayed across the walls and the white sheets in great ragged arcs. Furniture lies smashed, and long claw marks furrow the wood. In the tangle of the bed lie the shattered remains of ${n}, throat torn out and chest ripped open. They were ${A(r)}. No wild animal did this. A werewolf walks the halls of Chateau Frostbite.`,
-   `Morning comes pale and cruel, and a trail of blood leads from the lodge across the snow. At its end, half buried in a crimson drift, the guests find ${n}, torn to pieces. A scattering of bones, a shred of coat, one gloved hand still clutching at the white. They were ${A(r)}. The snow has already begun to cover the scene, but nothing will cover the truth. The beast is among you, and the road is closed.`,
-   `The grandfather clock strikes dawn, and a guest stumbles into the great hall, white-faced and shaking. In the cellar they have found ${n} hanging from the meat hooks, opened from throat to belly, the stone floor swimming in blood. They were ${A(r)}. The beast fed well tonight, and it is in no hurry to leave.`]),
+  dead:[
+   `Grey dawn seeps across the mountains, and a scream shatters the silence of the lodge. Someone has died, and not by cold or accident. A bedroom door hangs in splinters, and blood is sprayed across the walls and the white sheets in great ragged arcs. In the tangle of the bed lies one of the guests, throat torn out and chest ripped open. No wild animal did this. A werewolf walks the halls of Chateau Frostbite.`,
+   `Morning comes pale and cruel, and a trail of blood leads from the lodge across the snow. At its end, half buried in a crimson drift, the guests find one of their own. A scattering of bones, a shred of coat, one gloved hand still clutching at the white. The snow has already begun to cover the scene, but nothing will cover the truth. The beast is among you, and the road is closed.`,
+   `The grandfather clock strikes dawn, and a guest stumbles into the great hall, white-faced and shaking. They have found a body in the cellar, opened from throat to belly, the stone floor swimming in blood. The beast fed well tonight, and it is in no hurry to leave.`],
   spared:[`Dawn breaks pale over the mountains, and the guests emerge from their rooms one by one, white-lipped and trembling, counting each other like frightened children. Every guest lives. Yet the great doors are scored with fresh gouges, and a trail of huge, wet prints circles the lodge before vanishing into the storm. Something turned the beast away tonight. The nightmare is not over.`],
   day:[`The guests gather around the dying fire, eyes darting, voices low and brittle. One of the faces in this room belongs to a monster. It warms its hands at your fire, drinks your wine, and plots in silence. Speak. Accuse. Defend yourselves. The storm will not wait.`],
   vote:[`The wind howls and the fire hisses in the grate. The guests can bear no more blood. Point to the one you believe is a werewolf, and cast your vote.`],
-  hang:(n,r)=>pick([
-   `The guests drag ${n} out into the howling blizzard, to the edge of the frozen cliff. A hand shoves, and the dark swallows them with a single long scream. A faint crash echoes up from the rocks below. They were ${A(r)}. The wind carries the sound away, and no one is certain they did the right thing.`,
-   `Without a word the guests force ${n} through the doors and into the storm, and bar the door behind them. Fists pound the wood, the pleas rising, then fading, then silent beneath the roar of the wind. They were ${A(r)}. By morning the cold will have decided the rest.`]),
+  hang:[
+   `The guests drag their choice out into the howling blizzard, to the edge of the frozen cliff. A hand shoves, and the dark swallows them with a single long scream. A faint crash echoes up from the rocks below. The wind carries the sound away, and no one is certain they did the right thing.`,
+   `Without a word the guests force the accused through the doors and into the storm, and bar the door behind them. Fists pound the wood, the pleas rising, then fading, then silent beneath the roar of the wind. By morning the cold will have decided the rest.`],
   tie:[`Voices clash and accusations ricochet around the great hall, but no side will yield. Chairs overturn and tempers snap. No one will be cast into the storm today, and somewhere in the drifts the beast waits.`],
   dusk:[`The sun drops behind the peaks and the cold deepens. Doors are barred, curtains drawn, and the guests retreat to their rooms with fire pokers under their pillows. Night is coming. Pray the morning finds you breathing.`],
   winV:[`The last werewolf lies dead in the snow, its human face returning in the cold. The blizzard breaks, and a pale sun spills across the white peaks. Far below, the first plow rumbles up the road. Chateau Frostbite is saved. The villagers win!`],
@@ -373,9 +368,10 @@ STORIES.moon.occ=[['Farmer',`You till the cold earth, and you have seen strange 
 STORIES.pirate.occ=[['Ship’s Cook',`You feed the crew from a dwindling larder, and you know who has been hungry.`],['Carpenter',`You patch the creaking hull and keep the hatches that guard the crew.`],['Sailmaker',`Your needle mends the torn canvas, and you notice every tattered thing aboard.`],['Gunner',`You tend the great guns, and you sleep with a pistol beneath your pillow.`],['Navigator',`You chart the stars through endless fog, and you are as lost as any man.`],['Boatswain',`You keep the crew in line with a whistle and a hard hand.`],['Quartermaster',`You count the rations and the rum, and you count the crew as well.`],['Cooper',`You build the barrels that hold the water, and the dark of the hold is your workplace.`],['Lookout',`You watch the black horizon from the crow’s nest, and you see more than you say.`],['Cabin Boy',`You run errands for every sailor aboard, and no one notices you listening.`],['Rigger',`You climb the ropes in all weathers, and you fear the dark more than the fall.`],['Deckhand',`You scrub the planks and haul the lines, and the stains never come clean.`],['Fiddler',`You play to lift the crew’s spirits, and you have never played a tune this dark.`],['Helmsman',`You hold the wheel through the fog, trusting a compass that no longer feels honest.`],['Stowaway',`You hid aboard in the last port, and you know every shadow of this ship.`]];
 STORIES.space.occ=[['Engineer',`You keep the reactors alive and know every sound the station makes.`],['Botanist',`You tend the hydroponics, the only green in this grey place.`],['Geologist',`You study the lunar rock, and you were digging where you should not have.`],['Pilot',`You fly the supply shuttles, and you have not seen another ship in weeks.`],['Comms Officer',`You listen to the static at the edge of the void, and lately it answers.`],['Mechanic',`You repair what the dust wears down, and something has been chewing the cables.`],['Cook',`You make meals from freeze-dried rations, and you have noticed who is not eating.`],['Biologist',`You study the samples sealed in the lab, and you fear what they carry.`],['Technician',`You crawl the maintenance shafts, and you have heard something crawling back.`],['Security Guard',`You walk the corridors with a stun baton, and it will not be enough.`],['Physicist',`You trust only what can be measured, and you cannot measure this fear.`],['Custodian',`You clean every corridor, and you see every stain the others ignore.`],['Supply Officer',`You counted every crate from Earth, and one of them was opened.`],['Astronomer',`You watch the stars from the dome, and tonight the stars feel watched.`],['Reactor Operator',`You hold the station’s heart in your hands, and your hands are shaking.`]];
 STORIES.ski.occ=[['Ski Instructor',`You know every slope and every guest, and you know who stays out too late.`],['Head Chef',`You cook for the whole lodge, and you have seen what is missing from the meat locker.`],['Bartender',`Every guest pours out their secrets to you, glass by glass.`],['Concierge',`You hold the keys to every room and the secrets of every guest.`],['Groundskeeper',`You clear the snow and tend the grounds, and you have found strange prints in the drifts.`],['Housekeeper',`You make every bed and see what no guest means you to see.`],['Ski Patroller',`You rescue the lost from the mountain, and tonight no one is coming for you.`],['Lodge Owner',`Your family built this lodge, and you will not see it become a tomb.`],['Pianist',`You play in the great hall each evening, watching every face over the keys.`],['Bellhop',`You carry the guests’ luggage and overhear their whispers on the stairs.`],['Mountain Guide',`You know the peaks and the cold, and you know something hunts them.`],['Sommelier',`You keep the cellar, and you know what lurks among the old casks.`],['Handyman',`You fix what breaks in this old lodge, and lately the locks have been breaking.`],['Novelist',`You came for peace and quiet to write, and found a story you wish you had not.`],['Photographer',`You came for the winter light, and your lens has caught something wrong.`]];
-const A=r=>(/^[aeiou]/i.test(r)?'an ':'a ')+r,Ac=r=>(/^[aeiou]/i.test(r)?'An ':'A ')+r;
+const A=r=>(/^[aeiou]/i.test(r)?'an ':'a ')+r;
 const rn=p=>p.role==='vill'&&p.occ?p.occ:R[p.role].n;
-const HEART=[(n,r)=>`${n}, bound by the arrow of love, sees the broken body and falls to their knees. A single shuddering breath, a whimper, and the light in their eyes goes out. They were ${A(r)}. Grief has killed what the claws could not.`,(n,r)=>`The loss is too terrible to bear. ${n} clutches their chest, staggers, and collapses beside their beloved, their heart stopped cold. ${Ac(r)}, taken by sorrow. Some wounds do not bleed.`];
+const HEART=[`One heart, bound by the arrow of love, sees the broken body of another and falls to its knees. A single shuddering breath, a whimper, and the light goes out. Grief has killed what the claws could not.`,
+ `The loss is too terrible to bear. A lover staggers, and collapses beside their beloved, their heart stopped cold. Taken by sorrow. Some wounds do not bleed.`];
 const WINL=[`Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood. The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!`];
 const W2={village:['🌅','The village wins!'],wolves:['🌕','The werewolves win!'],lovers:['💘','The lovers win!']};
 let sel2=[],selKey='';
@@ -384,21 +380,25 @@ let sel2=[],selKey='';
 function status(m){let e=$('st');if(!e){$('app').insertAdjacentHTML('afterbegin','<p id="st" class="m c"></p>');e=$('st')}e.textContent=m}
 function ensurePeer(){
   if(window.Peer)return Promise.resolve();
-  const urls=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+  const urls=['peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
   return urls.reduce((p,u)=>p.catch(()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=()=>window.Peer?res():rej();sc.onerror=rej;document.head.appendChild(sc)})),Promise.reject()).then(()=>{if(!window.Peer)throw 0});
 }
 const LIBFAIL='Couldn’t load the networking library. Check your internet connection or ad blocker and try again.';
-async function hostGame(){
-  isHost=true;N=N0;status('Setting up your room…');
+const save=v=>{try{v?sessionStorage.setItem('ww-host',JSON.stringify(v)):sessionStorage.removeItem('ww-host')}catch(e){}};
+async function hostGame(old){
+  isHost=true;N=old?STORIES[old.G.story].N:N0;status('Setting up your room…');
   try{await ensurePeer()}catch(e){status(LIBFAIL);return}
-  const L='ABCDEFGHJKMNPQRSTUVWXYZ';code=Array.from({length:4},()=>pick(L)).join('');
+  const L='ABCDEFGHJKMNPQRSTUVWXYZ';code=old?old.code:Array.from({length:4},()=>pick(L)).join('');
   if(peer)peer.destroy();
   peer=new Peer('ww-'+code);
   const to=setTimeout(()=>status('Still trying to reach the connection server… if this takes more than 15 seconds, your network may be blocking it. Try mobile data or another Wi-Fi.'),8000);
-  peer.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id')hostGame();else status('Network problem ('+e.type+'). Try again, or switch network.')});
+  peer.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id')old?setTimeout(()=>hostGame(old),3000):hostGame();else status('Network problem ('+e.type+'). Try again, or switch network.')});
+  peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},2000));
+  let up=false;
   peer.on('open',()=>{
-    clearTimeout(to);
-    G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,openVotes:false,lovers:null,narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    clearTimeout(to);if(up)return;up=true;awake();
+    if(old){G=old.G;botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,openVotes:false,lovers:null,segs:[],fate:[],narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    if(!old)G.segs=[G.narr];
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();
   });
@@ -412,22 +412,26 @@ async function joinGame(){
   peer.on('error',e=>{clearTimeout(to);if(e.type==='peer-unavailable'&&!V){landing('Couldn’t find room '+code+'. Check the code, and make sure the host has the game open.');return}retry()});
   peer.on('open',()=>{
     conn=peer.connect('ww-'+code,{reliable:true});
-    conn.on('open',()=>{clearTimeout(to);conn.send({k:'join',pid,name:myName})});
-    conn.on('data',m=>{if(m.k==='view'){V=m.v;if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}render()}else if(m.k==='err'){landing(m.msg)}});
+    conn.on('open',()=>{clearTimeout(to);heard=Date.now();awake();conn.send({k:'join',pid,name:myName})});
+    conn.on('data',m=>{heard=Date.now();if(m.k==='view'){V=m.v;if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}render()}else if(m.k==='err'){landing(m.msg)}});
     conn.on('close',()=>retry());
   });
 }
-let rt;function retry(){if(V&&V.phase==='end')return;clearTimeout(rt);$('app').insertAdjacentHTML('afterbegin','<p class="m c">Reconnecting…</p>');rt=setTimeout(joinGame,2500)}
+let heard=0,lock;async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch(e){}}
+setInterval(()=>{if(isHost||!conn||!V)return;if(Date.now()-heard>12000){heard=Date.now()+6000;retry()}else if(conn.open)conn.send({k:'ping'})},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&V){awake();if(isHost&&peer&&!peer.destroyed&&peer.disconnected)peer.reconnect()}});
+let rt;function retry(){clearTimeout(rt);if(!$('rc'))$('app').insertAdjacentHTML('afterbegin','<p class="m c" id="rc">Reconnecting…</p>');rt=setTimeout(joinGame,2500)}
 function act(t){isHost?handle({k:'act',t},{pid:'host'}):conn&&conn.send({k:'act',t})}
 
 /* ---------- Host engine ---------- */
 const al=()=>Object.keys(G.players).filter(i=>G.players[i].alive);
 const of=r=>al().filter(i=>G.players[i].role===r);
-const say=t=>{G.narr=t;G.n++};
+const say=(...t)=>{G.segs=t.filter(Boolean);G.narr=G.segs.join(' ');G.n++};
+const fell=(id,how)=>{const p=G.players[id];G.fate.push({name:p.name,role:rn(p),wolf:p.role==='wolf',how})};
 const endLine=w=>w==='lovers'?pick(WINL):pick(N[w==='village'?'winV':'winW']);
 function die(id){
-  G.players[id].alive=false;const L=G.lovers;
-  if(L&&L.includes(id)){const o=L.find(x=>x!==id),q=G.players[o];if(q&&q.alive){q.alive=false;return ' '+pick(HEART)(q.name,rn(q))}}
+  G.players[id].alive=false;fell(id,'dead');const L=G.lovers;
+  if(L&&L.includes(id)){const o=L.find(x=>x!==id),q=G.players[o];if(q&&q.alive){q.alive=false;fell(o,'heart');return pick(HEART)}}
   return '';
 }
 function win(){
@@ -444,11 +448,9 @@ function enter(ph){
   say(pick(N[ph]));
 }
 function dawn(){
-  const v=G.wt&&G.wt!==G.ds?G.wt:null;let t;
-  if(v){const p=G.players[v];t=N.dead(p.name,rn(p))+die(v)}
-  else t=pick(N.spared);
+  const v=G.wt&&G.wt!==G.ds?G.wt:null;G.fate=[];const t=v?[pick(N.dead),die(v)]:[pick(N.spared)];
   const w=win();
-  if(w){G.phase='end';G.winner=w;say(t+' '+endLine(w))}else{G.phase='dawn';say(t+(N.beats&&N.beats[G.round-1]?' '+N.beats[G.round-1]:'')+' '+pick(N.day))}
+  if(w){G.phase='end';G.winner=w;say(...t,endLine(w))}else{G.phase='dawn';say(...t,N.beats&&N.beats[G.round-1],pick(N.day))}
 }
 function valid(id,t){
   const p=G.players[id];if(!p||!p.alive)return false;
@@ -470,15 +472,14 @@ function engine(force){
   else if(ph==='doc'){G.ds=got.length?G.acts[got[0]].t:null;enter('dawn')}
   else{
     G.vr={r,rows:Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>({name:G.players[k].name,voters:got.filter(i=>G.acts[i].t===k).map(i=>G.players[i].name)})),skipped:ids.filter(i=>!got.includes(i)).map(i=>G.players[i].name)};
-    let t;
-    if(top.length===1){const p=G.players[top[0]];t=N.hang(p.name,rn(p))+die(top[0])}
-    else t=pick(N.tie);
+    G.fate=[];const t=top.length===1?[pick(N.hang),die(top[0])]:[pick(N.tie)];
     const w=win();
-    if(w){G.phase='end';G.winner=w;say(t+' '+endLine(w))}else{G.phase='dusk';say(t+' '+pick(N.dusk))}
+    if(w){G.phase='end';G.winner=w;say(...t,endLine(w))}else{G.phase='dusk';say(...t,pick(N.dusk))}
   }
   push();
 }
 function handle(m,c){
+  if(!m)return;if(m.k==='ping'){c.send({k:'pong'});return}
   if(m.k==='join'){
     if(!G.players[m.pid]){
       if(G.phase!=='lobby'){c.send({k:'err',msg:'That game has already started.'});return}
@@ -497,26 +498,27 @@ const Hx={
     const roles=[...Array(w).fill('wolf'),'seer','doc',...(cu?['cupid']:[]),...Array(n-w-2-cu).fill('vill')].sort(()=>Math.random()-.5);
     const occs=STORIES[G.story].occ.slice().sort(()=>Math.random()-.5);let oi=0;
     ids.forEach((id,i)=>{const pl=G.players[id];pl.role=roles[i];pl.alive=true;const o=roles[i]==='vill'?occs[oi++]:null;pl.occ=o?o[0]:null;pl.occd=o?o[1]:null});
-    G.acts={};G.lovers=null;G.vr=null;G.round=0;G.phase='reveal';say(N.reveal);
+    G.acts={};G.fate=[];G.lovers=null;G.vr=null;G.round=0;G.phase='reveal';say(N.reveal);
   },
-  night(){G.round++;G.wt=null;G.ds=null;enter('cupid')},
+  night(){G.round++;G.fate=[];G.wt=null;G.ds=null;enter('cupid')},
   vote(){G.phase='vote';say(pick(N.vote))},
   skip(){engine(true);return 1},
   addbot(){if(G.phase!=='lobby'||Object.keys(G.players).length>=20)return;const nm=['Alice','Bram','Cora','Dex','Elsa','Finn','Gus','Hazel'],k=Object.keys(G.players).filter(i=>G.players[i].bot).length;G.players['bot'+(k+1)]={name:'🎭 '+nm[k%nm.length],role:null,alive:true,bot:true}},
-  reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.lovers=null;G.vr=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
+  reset(){Object.values(G.players).forEach(p=>{p.role=null;p.alive=true});G.acts={};G.fate=[];G.lovers=null;G.vr=null;G.phase='lobby';G.round=0;G.winner=null;say(pick(N.welcome))}
 };
 
 /* ---------- Views (each player only receives what they may know) ---------- */
 function view(id){
   
   const p=G.players[id],mr=G.phase==='lobby'?null:p.role,a=G.acts[id];
-  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(G.phase==='dusk'||G.phase==='end'))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&G.players[a.t]}).map(i=>({from:G.players[i].name,to:G.players[G.acts[i].t].name})):null,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
+  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(G.phase==='dusk'||G.phase==='end'))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&G.players[a.t]}).map(i=>({from:G.players[i].name,to:G.players[G.acts[i].t].name})):null,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
     list:Object.keys(G.players).map(i=>{const q=G.players[i],vis=(!q.alive||G.phase==='end'||(mr==='wolf'&&q.role==='wolf'));return {id:i,name:q.name,alive:q.alive,role:vis?q.role:null,occ:vis?q.occ:null}}),
     cur:a&&a.r===G.round&&a.ph===G.phase?a.t:null,
     sr:mr==='seer'&&G.sr&&G.sr.r===G.round?G.sr:null};
 }
 function push(){
   Object.keys(conns).forEach(i=>{try{conns[i].send({k:'view',v:view(i)})}catch(e){}});
+  save({code,G});
   V=view('host');if(lastN===null)lastN=V.n;else if(V.n!==lastN){lastN=V.n;onNarr(V)}
   render();setTimeout(bots,300);
 }
@@ -545,12 +547,13 @@ function bots(){
 
 /* ---------- UI ---------- */
 function render(){
-  const v=V;if(!v)return;
+  const v=V;if(!v)return;if(v.phase!=='reveal')show=false;if(v.phase!=='cupid')selKey='';
   const nmOf=i=>esc(v.list.find(x=>x.id===i)?.name||'?');
   const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n,tag=r=>r==='wolf'?'Werewolf':'Human';
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
   const live=v.list.filter(x=>x.alive),ph=v.phase,role=v.role;
   let h=`<div class="card narr">${esc(v.narr)}</div>`;
+  if(v.fate&&v.fate.length)h+=`<div class="card">${v.fate.map(f=>`<div>${f.how==='heart'?'💔':'☠️'} <b>${esc(f.name)}</b> ${f.how==='heart'?'died of a broken heart':'is dead'}. They were ${esc(A(f.role))} (${f.wolf?'Werewolf':'Human'}).</div>`).join('')}</div>`;
   const vrCard=v.vr?`<div class="card"><b>How the village voted</b><ul>${v.vr.rows.map(r=>`<li><b>${esc(r.name)}</b> (${r.voters.length}): ${r.voters.map(x=>esc(x)).join(', ')}</li>`).join('')}</ul>${v.vr.skipped.length?`<p class="m">Didn’t vote: ${v.vr.skipped.map(x=>esc(x)).join(', ')}</p>`:''}</div>`:'';
   const liveCard=v.live&&v.live.length?`<div class="card"><b>Votes so far</b><ul>${v.live.map(x=>`<li>${esc(x.from)} → ${esc(x.to)}</li>`).join('')}</ul></div>`:'';
   const cupidP=()=>{const k=v.round+ph;if(selKey!==k){sel2=[];selKey=k}const done=Array.isArray(v.cur),cs=done?v.cur:sel2;return `<div class="card"><p><b>Choose two lovers</b></p><div class="grid">${live.map(x=>`<button class="${cs.includes(x.id)?'sel':''}" data-l="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>${done?'<p class="m">Lovers bound. They have been notified.</p>':`<button class="p full" data-a="bind" ${sel2.length===2?'':'disabled'}>Bind them with your arrow 💘</button>`}</div>`};
@@ -598,6 +601,7 @@ $('app').addEventListener('click',e=>{
   else if(a==='copy'){try{navigator.clipboard.writeText(b.dataset.l);b.textContent='Copied!'}catch(x){b.textContent=b.dataset.l}}
   else if(Hx[a]){if(!Hx[a]())push()}
 });
+{let o=null;try{o=JSON.parse(sessionStorage.getItem('ww-host'))}catch(e){}if(o&&o.G&&!new URLSearchParams(location.search).get('r')){myName=o.G.players.host.name;hostGame(o)}}
 </script>
 </body>
 </html>
