@@ -33,7 +33,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid v
 <div id="vs" style="display:none;margin-bottom:10px"><select id="vsel"></select>
 <label class="m" style="display:block;margin-top:8px">Narration speed</label><select id="spd"><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select><p class="m" id="kst"></p><p class="m">Tip: the 🎙 AI voices are free and sound human but start with a short delay. For zero delay, open the narrator laptop in Edge or Chrome and pick a Natural or Google voice.</p></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.10.1</p>
+<p class="m c" id="ver">Game version 1.10.2</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -408,7 +408,7 @@ async function hostGame(old){
   let up=false;
   peer.on('open',()=>{
     clearTimeout(to);if(up)return;up=true;awake();
-    if(old){G=old.G;botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,openVotes:false,lovers:null,segs:[],fate:[],narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    if(old){G=old.G;botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,openVotes:true,lovers:null,segs:[],fate:[],narr:pick(N.welcome),players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
     if(!old)G.segs=[G.narr];
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();
