@@ -9,7 +9,7 @@
  },
  {
   "id": "2d522e6c",
-  "text": "For something has crept into the hollow wearing a familiar face, and when the moon rises full, it hungers… Gather close, and learn who among you can be trusted."
+  "text": "For something has crept into the hollow wearing a familiar face, and when the moon rises full, it hungers\u2026 Gather close, and learn who among you can be trusted."
  },
  {
   "id": "b2216c97",
@@ -42,10 +42,6 @@
  {
   "id": "814d87d7",
   "text": "Bones crack and lengthen, fur splits the skin, and tortured souls are driven by a manic hunger."
- },
- {
-  "id": "499a5ddb",
-  "text": "Werewolves, awaken. Silently choose who will die tonight."
  },
  {
   "id": "3f0553ba",
@@ -161,7 +157,7 @@
  },
  {
   "id": "18259580",
-  "text": "Tonight’s hunt has failed. The monsters will not forget."
+  "text": "Tonight\u2019s hunt has failed. The monsters will not forget."
  },
  {
   "id": "2ad6e123",
@@ -225,7 +221,7 @@
  },
  {
   "id": "6910c4cf",
-  "text": "Something came aboard in the last harbor, something that wears a sailor’s face and hungers for more than rum."
+  "text": "Something came aboard in the last harbor, something that wears a sailor\u2019s face and hungers for more than rum."
  },
  {
   "id": "6566d05e",
@@ -301,7 +297,7 @@
  },
  {
   "id": "dbedff2a",
-  "text": "One of these hard, weathered sailors is a monster. Speak your suspicions, and listen closely, for a liar’s voice always cracks at last."
+  "text": "One of these hard, weathered sailors is a monster. Speak your suspicions, and listen closely, for a liar\u2019s voice always cracks at last."
  },
  {
   "id": "1bbb6302",
@@ -349,11 +345,11 @@
  },
  {
   "id": "40ce52a5",
-  "text": "The ship’s cat has vanished, and a trail of bloody paw prints leads down into the hold."
+  "text": "The ship\u2019s cat has vanished, and a trail of bloody paw prints leads down into the hold."
  },
  {
   "id": "d35d7800",
-  "text": "A violent storm tears at the sails, and in every flash of lightning the crew’s faces look less like men’s."
+  "text": "A violent storm tears at the sails, and in every flash of lightning the crew\u2019s faces look less like men\u2019s."
  },
  {
   "id": "1feeedb9",
@@ -509,7 +505,7 @@
  },
  {
   "id": "f774d15b",
-  "text": "Something large moves across the surface outside, leaving tracks that look like no machine’s."
+  "text": "Something large moves across the surface outside, leaving tracks that look like no machine\u2019s."
  },
  {
   "id": "c2081489",
@@ -537,7 +533,7 @@
  },
  {
   "id": "21727a79",
-  "text": "A blizzard has buried the road, the telephone lines are dead, and the nearest town is a day’s march through killing cold."
+  "text": "A blizzard has buried the road, the telephone lines are dead, and the nearest town is a day\u2019s march through killing cold."
  },
  {
   "id": "ad0d76f0",
@@ -809,7 +805,7 @@
  },
  {
   "id": "f16bcdb4",
-  "text": "The ship’s bell rings out in the pale dawn, tolling for the dead. In the galley a body lies sprawled across the butcher’s table, the walls and ceiling spattered with blood."
+  "text": "The ship\u2019s bell rings out in the pale dawn, tolling for the dead. In the galley a body lies sprawled across the butcher\u2019s table, the walls and ceiling spattered with blood."
  },
  {
   "id": "d04c428",
@@ -944,10 +940,6 @@
   "text": "The grandfather clock strikes dawn, and a guest stumbles into the great hall, white-faced and shaking."
  },
  {
-  "id": "9128068f",
-  "text": "They have found a body in the cellar, opened from throat to belly, the stone floor swimming in blood."
- },
- {
   "id": "50583679",
   "text": "The beast fed well tonight, and it is in no hurry to leave."
  },
@@ -974,5 +966,13 @@
  {
   "id": "a8f8c116",
   "text": "By morning the cold will have decided the rest."
+ },
+ {
+  "id": "22defead",
+  "text": "Werewolves, awaken, and hunt. Point silently to the villager whose blood you crave."
+ },
+ {
+  "id": "a9c4bd81",
+  "text": "The guests find one of their own, opened from throat to belly, the stone floor swimming in blood."
  }
 ]
