@@ -9,6 +9,7 @@ Site: `https://amarillosuave.github.io/werewolf/`
 1. One person enters their name and taps **Host a new game**. Their phone runs the game, so keep the page open.
 2. Everyone else opens the invite link, or enters the 4-letter room code.
 3. Turn the narrator on for one phone only.
+4. The host can tap **End game** at any point to stop, reveal every role and start again.
 
 Four stories: a cursed village, a haunted ship, a moon base and a snowed-in lodge. Roles: Werewolf, Clairvoyant, Guardian Angel, Villager and, with 5 or more players, an optional Cupid. No accounts are needed.
 
