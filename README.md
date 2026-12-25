@@ -26,5 +26,6 @@ If you change the story text in `index.html`, the matching lines need new entrie
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole game |
+| `sounds/` | Distant wolf howls, played every 60 seconds while ambience is on (made for this game) |
 | `lines.json` | Every narrated passage and its clip name |
 | `peerjs.min.js` | [PeerJS](https://peerjs.com) 1.5.4, MIT licence (`peerjs.LICENSE.txt`) |
