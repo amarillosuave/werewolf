@@ -10,9 +10,10 @@ Site: `https://amarillosuave.github.io/werewolf/`
 2. Everyone else opens the invite link, or enters the 4-letter room code.
 3. Turn the narrator on for one phone only.
 4. In a vote, players can change or cancel their choice, or tap **Don’t vote this round**. Once everyone has decided, there are 5 seconds to fix a mistake.
-5. Anyone who closes the page can open it again and tap **Rejoin**. The host can tap **Return to the game you're hosting** from the same browser.
-6. The host can remove a player who has left, from the list of names.
-7. The host can tap **End game** at any point to stop, reveal every role and start again.
+5. With two or more werewolves, a private pack chat opens on their phones during their turn.
+6. Anyone who closes the page can open it again and tap **Rejoin**. The host can tap **Return to the game you're hosting** from the same browser.
+7. The host can remove a player who has left, from the list of names.
+8. The host can tap **End game** at any point to stop, reveal every role and start again.
 
 Four stories: a cursed village, a haunted ship, a moon base and a snowed-in lodge. Roles: Werewolf, Clairvoyant, Guardian Angel, Villager and, with 5 or more players, an optional Cupid. No accounts are needed.
 

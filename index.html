@@ -28,6 +28,11 @@ input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid v
 ul{list-style:none;margin:0;padding:0}li{padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
 .dead{opacity:.55;text-decoration:line-through}
 li:has([data-k]){display:flow-root;line-height:36px}li .m{line-height:1.5}
+/* Pack chat sits between the story and the victim picker */
+body.pack main{display:flex;flex-direction:column}body.pack #app{display:contents}body.pack header,body.pack #vs{order:-3}body.pack .narr{order:-2;max-height:122px;overflow-y:auto}body.pack #chat{order:-1}body.pack button.late{margin-bottom:12px}body.pack .grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.pack .grid button{overflow-wrap:anywhere}body.pack #ver{order:3}body.pack main>*{flex:none}
+#cl{max-height:170px;overflow-y:auto;overscroll-behavior:contain;margin-bottom:8px}#cl:empty{display:none}
+#cl p{margin:0 0 6px;padding:7px 11px;border-radius:12px;background:var(--bg);width:fit-content;max-width:85%;overflow-wrap:anywhere}#cl p.me{margin-left:auto;background:var(--acc);color:#fff}#cl small{display:block;color:var(--mute)}
+#cf{display:flex;gap:8px}#cf input{margin:0;min-width:0;flex:1}
 /* Home page only: a night street behind the join card, */
 body.home{--card:rgba(16,17,27,.8);--mute:#c3bccb;--line:rgba(255,255,255,.2)}
 body.home::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,9,15,.5),rgba(8,9,15,0) 26%,rgba(8,9,15,.12) 60%,rgba(8,9,15,.6)),url(images/home.jpg) 64% 50%/cover no-repeat}
@@ -41,7 +46,8 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.18.1</p>
+<div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
+<p class="m c" id="ver">Game version 1.19.0</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -168,10 +174,22 @@ $('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart();howlStart()}else{ambNodes
 function onNarr(v){if(voice){speak(v.segs||v.narr,v.phase==='lobby'?0:STAGE_PAUSE);preload()}}
 
 /* ---------- Landing ---------- */
+function packChat(list){
+  const on=!!list,box=$('chat');document.body.classList.toggle('pack',on);
+  if(!on){if(!box.hidden){if(document.activeElement===$('ct'))$('ct').blur();$('ct').value='';$('cl').replaceChildren()}box.hidden=true;return}
+  box.hidden=false;const cl=$('cl'),sig=JSON.stringify(list);if(cl.dataset.sig===sig&&cl.childElementCount===list.length)return;cl.dataset.sig=sig;
+  cl.replaceChildren(...list.map(m=>{const e=document.createElement('p');if(m.me)e.className='me';else{const n=document.createElement('small');n.textContent=m.n;e.append(n)}e.append(m.t);return e}));
+  cl.scrollTop=cl.scrollHeight;
+}
+$('cf').onsubmit=e=>{
+  e.preventDefault();const text=$('ct').value.trim();if(!text)return;
+  if(isHost)handle({k:'chat',text},{pid:'host'});else if(conn&&conn.open)conn.send({k:'chat',text});else return; // keep the text while reconnecting
+  $('ct').value='';$('ct').focus();
+};
 function landing(msg){
   const r=(new URLSearchParams(location.search).get('r')||'').toUpperCase(),mine=recent('ww-host'),last=recent('ww-last');
   const back=(mine&&mine.G?`<button class="p full" id="bh" style="margin-bottom:8px">Return to the game you’re hosting (${esc(mine.code)})</button>`:'')+(last&&(!r||r===last.code)?`<button class="p full" id="bj" style="margin-bottom:8px">Rejoin room ${esc(last.code)} as ${esc(last.name)}</button>`:'');
-  document.body.classList.add('home');
+  document.body.classList.add('home');packChat(null);
   $('app').innerHTML=`<div class="card">${msg?`<p><b>${esc(msg)}</b></p>`:''}<p id="st" class="m c"></p>${back?back+'<p class="m c">or start fresh</p>':''}<input id="nm" maxlength="16" placeholder="Your name" value="${esc(ls('ww-name')||'')}">
   <input id="cd" maxlength="4" placeholder="Room code" value="${esc(r)}" style="text-transform:uppercase">
   <button class="p full" id="jn">Join game</button>
@@ -369,7 +387,9 @@ function win(){
   if(L&&a.length===2&&a.includes(L[0])&&a.includes(L[1])&&(G.players[L[0]].role==='wolf')!==(G.players[L[1]].role==='wolf'))return 'lovers';
   return !w?'village':w>=a.length-w?'wolves':null;
 }
+const packOpen=()=>G.phase==='wolves'&&of('wolf').length>1;
 function enter(ph){
+  G.chat=[];
   if(ph==='cupid'&&!(G.round===1&&of('cupid').length))ph='wolves';
   if(ph==='seer'&&!of('seer').length)ph='doc';
   if(ph==='doc'&&!of('doc').length)ph='dawn';
@@ -391,7 +411,7 @@ function valid(id,t){
   const ph=G.phase;
   return ph==='wolves'?p.role==='wolf'&&q.role!=='wolf':ph==='seer'?p.role==='seer'&&t!==id:ph==='doc'?p.role==='doc':ph==='vote'?t!==id:false;
 }
-let closeT;const VOTE_GRACE=5,PACK_GRACE=10;
+let closeT;const VOTE_GRACE=5,PACK_GRACE=30;
 function engine(force){
   const ph=G.phase,r=G.round;if(!['cupid','wolves','seer','doc','vote'].includes(ph))return;
   const ids=ph==='cupid'?of('cupid'):ph==='wolves'?of('wolf'):ph==='seer'?of('seer'):ph==='doc'?of('doc'):al();
@@ -436,6 +456,10 @@ function handle(m,c){
       G.keys[m.pid]=m.key;
     }
     conns[m.pid]=c;c.pid=m.pid;push();
+  }else if(m.k==='chat'){ // pack chat: living werewolves only, on their turn, when there is more than one
+    const p=c.pid&&G.players[c.pid],t=typeof m.text==='string'?m.text.trim().slice(0,120):'';
+    if(!t||!p||!packOpen()||!p.alive||p.role!=='wolf')return;
+    G.chat=(G.chat||[]).concat({from:c.pid,t}).slice(-50);push();
   }else if(m.k==='act'&&c.pid&&m.t===null&&G.phase==='vote'&&G.players[c.pid]&&G.players[c.pid].alive){
     delete G.acts[c.pid];push();engine();
   }else if(m.k==='act'&&c.pid&&valid(c.pid,m.t)){
@@ -478,7 +502,7 @@ const Hx={
 function view(id){
   
   const p=G.players[id],mr=G.phase==='lobby'?null:p.role,a=G.acts[id];
-  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(G.phase==='dusk'||G.phase==='end'))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&(a.t==='none'||G.players[a.t])}).map(i=>({from:G.players[i].name,to:G.acts[i].t==='none'?null:G.players[G.acts[i].t].name})):null,closing:!!G.closing&&(G.phase==='vote'||(G.phase==='wolves'&&mr==='wolf'&&p.alive)),pack:G.phase==='wolves'&&mr==='wolf'&&p.alive?of('wolf').filter(i=>i!==id).map(i=>{const a=G.acts[i];return {name:G.players[i].name,to:a&&a.r===G.round&&a.ph==='wolves'&&G.players[a.t]?G.players[a.t].name:null}}):null,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
+  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(G.phase==='dusk'||G.phase==='end'))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&(a.t==='none'||G.players[a.t])}).map(i=>({from:G.players[i].name,to:G.acts[i].t==='none'?null:G.players[G.acts[i].t].name})):null,closing:!!G.closing&&(G.phase==='vote'||(G.phase==='wolves'&&mr==='wolf'&&p.alive)),chat:packOpen()&&mr==='wolf'&&p.alive?(G.chat||[]).map(m=>({n:G.players[m.from]?.name||'?',me:m.from===id,t:m.t})):null,pack:G.phase==='wolves'&&mr==='wolf'&&p.alive?of('wolf').filter(i=>i!==id).map(i=>{const a=G.acts[i];return {name:G.players[i].name,to:a&&a.r===G.round&&a.ph==='wolves'&&G.players[a.t]?G.players[a.t].name:null}}):null,cupidOn:G.cupid,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
     list:Object.keys(G.players).map(i=>{const q=G.players[i],vis=(!q.alive||G.phase==='end'||(mr==='wolf'&&q.role==='wolf'));return {id:i,name:q.name,alive:q.alive,role:vis?q.role:null,occ:vis?q.occ:null,left:!!q.left,off:id==='host'&&offline(i)}}),
     cur:a&&a.r===G.round&&a.ph===G.phase?a.t:null,
     sr:mr==='seer'&&G.sr&&G.sr.r===G.round?G.sr:null};
@@ -556,12 +580,12 @@ function render(){
       if(ph==='dawn')h+=`<button class="p full" data-a="vote">Start the vote</button>`;
       if(ph==='lovers')h+=`<button class="p full" data-a="sleep">Everyone has looked: continue the night</button>`;
       if(ph==='dusk')h+=`<button class="p full" data-a="night">Let the night fall</button>`;
-      if(['cupid','wolves','seer','doc','vote'].includes(ph))h+=`<button class="full" data-a="skip">Skip waiting for slow players</button>`;
+      if(['cupid','wolves','seer','doc','vote'].includes(ph))h+=`<button class="full late" data-a="skip">Skip waiting for slow players</button>`;
     }else if(['dawn','dusk'].includes(ph))h+=`<p class="m c">Discuss with the village. The host will move things along.</p>`;
-    h+=`<div class="card"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+lab(x)+', '+tag(x.role)+(x.left?', left the game':'')+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover&&ph!=='lovers'?' 💘':''}${x.id===v.me?' (you)':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
+    h+=`<div class="card late"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+lab(x)+', '+tag(x.role)+(x.left?', left the game':'')+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover&&ph!=='lovers'?' 💘':''}${x.id===v.me?' (you)':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
   }
-  if(v.host&&ph!=='lobby'&&ph!=='end')h+=ending?`<div class="card c"><p><b>End the game for everyone?</b></p><p class="m">This reveals every role and can’t be undone.</p><button class="p full" style="background:var(--badbg);border-color:var(--badbg);color:#fff;margin-bottom:8px" data-a="endgame">Yes, end the game</button><button class="full" data-a="keep">Keep playing</button></div>`:`<button class="full" style="color:var(--bad)" data-a="askend">End game</button>`;
-  $('app').innerHTML=h;
+  if(v.host&&ph!=='lobby'&&ph!=='end')h+=ending?`<div class="card c late"><p><b>End the game for everyone?</b></p><p class="m">This reveals every role and can’t be undone.</p><button class="p full" style="background:var(--badbg);border-color:var(--badbg);color:#fff;margin-bottom:8px" data-a="endgame">Yes, end the game</button><button class="full" data-a="keep">Keep playing</button></div>`:`<button class="full late" style="color:var(--bad)" data-a="askend">End game</button>`;
+  $('app').innerHTML=h;packChat(v.chat);
 }
 $('app').addEventListener('change',e=>{if(e.target.id==='cup'&&isHost&&G.phase==='lobby'){G.cupid=e.target.checked;push();return}
   if(e.target.id==='ov'&&isHost&&G.phase==='lobby'){G.openVotes=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){N=STORIES[e.target.value].N;G.story=e.target.value;say(pick(N.welcome));push()}});
