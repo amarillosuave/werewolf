@@ -33,7 +33,7 @@ li:has([data-k]){display:flow-root;line-height:36px}li .m{line-height:1.5}
 <header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.15.0</p>
+<p class="m c" id="ver">Game version 1.16.0</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -119,7 +119,7 @@ async function getClip(line){
 let preStory='';
 async function preload(){ // only on the phone that narrates
   const st=V&&V.story;if(!voice||!st||st===preStory)return;preStory=st;
-  const n=STORIES[st].N,q=[...new Set(['welcome','reveal','cupid','wolves','seer','doc','spared','dead','beats','day','vote','tie','hang','dusk','winV','winW'].flatMap(k=>n[k]||[]).concat(HEART,WINL).flatMap(chunksOf))];
+  const n=STORIES[st].N,q=[...new Set(['welcome','reveal','cupid','lovers','wolves','seer','doc','spared','dead','beats','day','vote','tie','hang','dusk','winV','winW'].flatMap(k=>n[k]||[]).concat(HEART,WINL,OPEN_EYES).flatMap(chunksOf))];
   const run=async()=>{while(q.length&&preStory===st)await getBytes(q.shift())};
   run();run();run();
 }
@@ -203,7 +203,8 @@ const N0={
  winV:[`The last of the beasts lies broken in the mud, its human face returning in death. A cold dawn breaks over Moonhollow, and the surviving villagers weep in the ruins of their home. The nightmare is over, and the village will never be the same. The villagers win!`],
  winW:[`Silence settles over Moonhollow, deep and final. The doors hang open, the lanterns have gone dark, and the last cries of the living have faded into the trees. The wolves have claimed the village as their own. The werewolves win!`],
  beats:[`Crows gather on the rooftops in strange, silent rows, watching.`,`Someone has painted a crude wolf in blood on the church door, and no one will admit to knowing who.`,`A thick red moon climbs above the pines, and the very air seems to shiver.`],
- cupid:[`Before the night truly begins, an older power stirs. Everyone, keep your eyes closed. Cupid, awaken. Choose two souls whose fates will be bound by an arrow forged of fire and sorrow. Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not survive the grief.`]
+ cupid:[`Before the night truly begins, an older power stirs. Everyone, keep your eyes closed. Cupid, awaken. Choose two souls whose fates will be bound by an arrow forged of fire and sorrow.`],
+  lovers:[`Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not survive the grief.`]
 };
 const STORIES={
  moon:{name:'Moonhollow: the cursed village',blurb:'A quiet village, a moonlit forest and something monstrous in the dark.',N:N0},
@@ -228,7 +229,8 @@ const STORIES={
   winV:[`The last werewolf lies dead upon the deck, its human face returning in death. A cold wind tears the fog away, and ahead, at last, a thin line of land appears. The Salty Siren is free. The villagers win!`],
   winW:[`The last cry fades beneath the black water, and silence takes the ship. The wheel turns by itself, the sails hang torn, and a long howl rolls out across the empty sea. The Salty Siren now belongs to the wolves. The werewolves win!`],
   beats:[`Out in the fog a ghostly bell tolls, though there is no other ship for miles.`,`The ship’s cat has vanished, and a trail of bloody paw prints leads down into the hold.`,`A violent storm tears at the sails, and in every flash of lightning the crew’s faces look less like men’s.`],
-  cupid:[`Before the night truly begins, an older power stirs aboard the ship. Everyone, keep your eyes closed. Cupid, awaken. Choose two souls whose fates will be bound together by an arrow. Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief.`]}},
+  cupid:[`Before the night truly begins, an older power stirs aboard the ship. Everyone, keep your eyes closed. Cupid, awaken. Choose two souls whose fates will be bound together by an arrow.`],
+  lovers:[`Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief.`]}},
  space:{name:'Moon Base Lupus: lunar outpost',blurb:'A silent station, a failing signal and a creature in the vents.',N:{
   welcome:[`Welcome to Moon Base Lupus, a lonely outpost hidden in the grey dust of the lunar south pole, a quarter of a million miles from home. The last supply ship has not answered its calls in weeks. The air recyclers wheeze, the corridors flicker, and something slipped aboard in the crates from Earth, something that wears the faces of your crew. Gather now, and learn who you can trust.`],
   reveal:`The station lights dim to their night cycle, and the walls hum with a low, uneasy vibration. In the stillness of your own thoughts, a secret stirs. Look at your device and learn who you truly are. Speak of it to no one, for out here a single whisper can be a death sentence.`,
@@ -250,7 +252,8 @@ const STORIES={
   winV:[`The last werewolf lies dead in the corridor, its human face returning at last. The red lights flicker out and the stars shine in through the dome. Far away, a rescue ship answers the long-silent radio. Moon Base Lupus is saved. The villagers win!`],
   winW:[`The last cry cuts off, and silence reigns over Moon Base Lupus. The lights fade one by one, the airlocks hang open, and a long howl rolls through the empty corridors. The station now belongs to the pack. The werewolves win!`],
   beats:[`A burst of static crosses the comms, and for one moment a voice that is not human laughs.`,`The oxygen readings drop, and every crew member begins to watch the vents.`,`Something large moves across the surface outside, leaving tracks that look like no machine’s.`],
-  cupid:[`Before the night truly begins, an older power stirs within the station. Everyone, keep your eyes closed. Cupid, awaken. Choose two crew members whose fates will be bound together by an arrow. Lovers, look at your devices to see who holds your heart. If one of you falls, the other will not long survive the grief.`]}},
+  cupid:[`Before the night truly begins, an older power stirs within the station. Everyone, keep your eyes closed. Cupid, awaken. Choose two crew members whose fates will be bound together by an arrow.`],
+  lovers:[`Lovers, look at your devices to see who holds your heart. If one of you falls, the other will not long survive the grief.`]}},
  ski:{name:'Chateau Frostbite: snowed-in lodge',blurb:'A blizzard, a buried mountain road and a killer among the guests.',N:{
   welcome:[`Welcome to Chateau Frostbite, an old stone lodge clinging to a snow-swept mountainside. A blizzard has buried the road, the telephone lines are dead, and the nearest town is a day’s march through killing cold. The fire burns low, shadows crowd the great hall, and one of the guests huddled around it is not what they seem. Gather close, and learn who you can trust.`],
   reveal:`The wind howls against the shutters, and the old timbers creak beneath the weight of the snow. In the stillness of your own mind, a secret stirs. Look at your device and learn who you truly are. Speak of it to no one, for in this lodge a single whisper can be a death sentence.`,
@@ -272,7 +275,8 @@ const STORIES={
   winV:[`The last werewolf lies dead in the snow, its human face returning in the cold. The blizzard breaks, and a pale sun spills across the white peaks. Far below, the first plow rumbles up the road. Chateau Frostbite is saved. The villagers win!`],
   winW:[`The last cry is swallowed by the wind, and Chateau Frostbite falls silent. The fire dies, the doors swing open to the storm, and a long howl rolls across the snowy peaks. The lodge belongs to the pack. The werewolves win!`],
   beats:[`A fresh wall of snow slides across the mountain road, burying the only way out.`,`Somewhere inside the walls, something scratches, patiently, all through the long night.`,`The grandfather clock stops at midnight, and no one will touch it.`],
-  cupid:[`Before the night truly begins, an older power stirs within the lodge. Everyone, keep your eyes closed. Cupid, awaken. Choose two guests whose fates will be bound together by an arrow. Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief.`]}}
+  cupid:[`Before the night truly begins, an older power stirs within the lodge. Everyone, keep your eyes closed. Cupid, awaken. Choose two guests whose fates will be bound together by an arrow.`],
+  lovers:[`Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief.`]}}
 };
 let N=N0;
 STORIES.moon.occ=[['Farmer',`You till the cold earth, and you have seen strange tracks in the furrows.`],['Baker',`You rise before dawn to knead the bread, and you hear everything across the counter.`],['Blacksmith',`Your forge burns late, and your hands know the weight of iron and silver.`],['Miller',`You work the old mill alone at night, and the dark has taught you to listen.`],['Innkeeper',`Every stranger and every rumor passes through your tavern door.`],['Butcher',`You know blood and bone better than anyone, and you know a beast’s work when you see it.`],['Priest',`The villagers confess to you, and you carry their darkest secrets.`],['Herbalist',`You gather roots in the dark woods, and you fear what grows there.`],['Carpenter',`You build the doors and the coffins, and tonight you wish for stronger locks.`],['Shepherd',`You count your flock each dusk, and the numbers keep growing smaller.`],['Tailor',`You stitch the village’s clothes, and you notice every torn sleeve and bloodstain.`],['Gravedigger',`Your spade is never idle, and the dead keep you honest company.`],['Woodcutter',`You walk the deep forest with your axe, and you do not walk it unafraid.`],['Midwife',`You have brought half the village into the world, and you know every family’s secrets.`],['Cobbler',`You mend the village’s boots, and a wolf’s muddy prints are no mystery to you.`]];
@@ -283,6 +287,7 @@ const A=r=>(/^[aeiou]/i.test(r)?'an ':'a ')+r;
 const rn=p=>p.role==='vill'&&p.occ?p.occ:R[p.role].n;
 const HEART=[`One heart, bound by the arrow of love, sees the broken body of another and falls to its knees. A single shuddering breath, a whimper, and the light goes out. Grief has killed what the claws could not.`,
  `The loss is too terrible to bear. A lover staggers, and collapses beside their beloved, their heart stopped cold. Taken by sorrow. Some wounds do not bleed.`];
+const OPEN_EYES='Everyone, open your eyes. Look now at your device.';
 const WINL=[`Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood. The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!`];
 const W2={village:['🌅','The village wins!'],wolves:['🌕','The werewolves win!'],lovers:['💘','The lovers win!'],ended:['🛑','Game ended by the host']};
 let sel2=[],selKey='',ending=false,kicking=null;
@@ -360,7 +365,8 @@ function enter(ph){
   if(ph==='doc'&&!of('doc').length)ph='dawn';
   if(ph==='dawn')return dawn();
   G.phase=ph;
-  say(pick(N[ph]));
+  if(ph==='lovers')say(OPEN_EYES,pick(N.lovers)); // everyone wakes and looks, so nobody can tell who the lovers are
+  else say(pick(N[ph]));
 }
 function dawn(){
   const v=G.wt&&G.wt!==G.ds?G.wt:null;G.fate=[];const t=v?[pick(N.dead),die(v)]:[pick(N.spared)];
@@ -394,7 +400,7 @@ function engine(force){
   if(!force&&got.length<ids.length)return;
   const c={};got.filter(i=>G.acts[i].t!=='none').forEach(i=>c[G.acts[i].t]=(c[G.acts[i].t]||0)+1);
   const mx=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===mx);
-  if(ph==='cupid'){G.lovers=got.length?G.acts[got[0]].t:null;enter('wolves')}
+  if(ph==='cupid'){G.lovers=got.length?G.acts[got[0]].t:null;enter(G.lovers?'lovers':'wolves')}
   else if(ph==='wolves'){G.wt=top.length?pick(top):null;G.ds=null;enter('seer')}
   else if(ph==='seer'){const t=got.length?G.acts[got[0]].t:null;G.sr=t?{r,t,w:G.players[t].role==='wolf'}:null;enter('doc')}
   else if(ph==='doc'){G.ds=got.length?G.acts[got[0]].t:null;enter('dawn')}
@@ -448,6 +454,7 @@ const Hx={
     ids.forEach((id,i)=>{const pl=G.players[id];pl.role=roles[i];pl.alive=true;const o=roles[i]==='vill'?occs[oi++]:null;pl.occ=o?o[0]:null;pl.occd=o?o[1]:null});
     G.acts={};G.fate=[];G.lovers=null;G.vr=null;G.round=0;G.phase='reveal';say(N.reveal);
   },
+  sleep(){if(G.phase!=='lovers')return 1;enter('wolves')},
   night(){G.round++;G.fate=[];G.wt=null;G.ds=null;enter('cupid')},
   vote(){G.phase='vote';say(pick(N.vote))},
   skip(){engine(true);return 1},
@@ -497,7 +504,7 @@ function bots(){
 
 /* ---------- UI ---------- */
 function render(){
-  const v=V;if(!v)return;if(v.phase!=='reveal')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
+  const v=V;if(!v)return;if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
   const nmOf=i=>esc(v.list.find(x=>x.id===i)?.name||'?');
   const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n,tag=r=>r==='wolf'?'Werewolf':'Human';
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
@@ -510,7 +517,7 @@ function render(){
   if(v.fate&&v.fate.length)h+=`<div class="card">${v.fate.map(f=>`<div>${f.how==='heart'?'💔':'☠️'} <b>${esc(f.name)}</b> ${f.how==='heart'?'died of a broken heart':'is dead'}. They were ${esc(A(f.role))} (${f.wolf?'Werewolf':'Human'}).</div>`).join('')}</div>`;
   const vrCard=v.vr?`<div class="card"><b>How the village voted</b><ul>${v.vr.rows.map(r=>`<li><b>${esc(r.name)}</b> (${r.voters.length}): ${r.voters.map(x=>esc(x)).join(', ')}</li>`).join('')}</ul>${v.vr.skipped.length?`<p class="m">Didn’t vote: ${v.vr.skipped.map(x=>esc(x)).join(', ')}</p>`:''}</div>`:'';
   const liveCard=v.live&&v.live.length?`<div class="card"><b>Votes so far</b><ul>${v.live.map(x=>`<li>${esc(x.from)} ${x.to===null?'<span class="m">chose not to vote</span>':'→ '+esc(x.to)}</li>`).join('')}</ul></div>`:'';
-  const cupidP=()=>{const k=v.round+ph;if(selKey!==k){sel2=[];selKey=k}const done=Array.isArray(v.cur),cs=done?v.cur:sel2;return `<div class="card"><p><b>Choose two lovers</b></p><div class="grid">${live.map(x=>`<button class="${cs.includes(x.id)?'sel':''}" data-l="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>${done?'<p class="m">Lovers bound. They have been notified.</p>':`<button class="p full" data-a="bind" ${sel2.length===2?'':'disabled'}>Bind them with your arrow 💘</button>`}</div>`};
+  const cupidP=()=>{const k=v.round+ph;if(selKey!==k){sel2=[];selKey=k}const done=Array.isArray(v.cur),cs=done?v.cur:sel2;return `<div class="card"><p><b>Choose two lovers</b></p><div class="grid">${live.map(x=>`<button class="${cs.includes(x.id)?'sel':''}" data-l="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>${done?'<p class="m">Lovers bound. They will find out next.</p>':`<button class="p full" data-a="bind" ${sel2.length===2?'':'disabled'}>Bind them with your arrow 💘</button>`}</div>`};
   if(ph==='lobby'){
     const link=location.origin+location.pathname+'?r='+v.code;
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
@@ -525,6 +532,7 @@ function render(){
     if(v.host)h+=`<button class="p full" data-a="reset">Play again</button>`;
   }else{
     if(!v.alive)h+=`<div class="card c"><div class="big">👻</div><p>You are out of the game. Watch in silence and don’t reveal anything.</p></div>`;
+    else if(ph==='lovers')h+=`<div class="card c"><div class="big">${show?(v.lover?'💘':'🌙'):'🂠'}</div><h2>${show?(v.lover?`You are in love with ${nmOf(v.lover)}`:'You are not a lover'):'Did Cupid’s arrow find you?'}</h2><p>${show?(v.lover?'If one of you dies, the other dies of a broken heart. Tell no one.':'Two players here are secretly in love. Keep a straight face.'):'Everyone looks at their own phone. Make sure no one can see yours.'}</p><button class="full" data-a="show">${show?'Hide this':'Tap to reveal'}</button></div>`+(v.host?'':'<p class="m c">Waiting for the host to continue the night…</p>');
     else if(ph==='cupid'&&role==='cupid')h+=cupidP();
     else if(ph==='wolves'&&role==='wolf')h+=picker(live.filter(x=>x.role!=='wolf'),'Choose tonight’s victim')+(v.pack&&v.pack.length?`<div class="card"><b>Your pack</b><ul>${v.pack.map(x=>`<li>${esc(x.name)} ${x.to?'→ '+esc(x.to):'<span class="m">is still choosing</span>'}</li>`).join('')}</ul>${v.closing?`<p role="status"><b>Your pack disagrees.</b> Agree within ${PACK_GRACE} seconds, or fate picks between your choices.</p>`:''}</div>`:'');
     else if(ph==='seer'&&role==='seer')h+=picker(live.filter(x=>x.id!==v.me),'Who do you think is a werewolf?');
@@ -532,14 +540,15 @@ function render(){
     else if(ph==='vote')h+=votePick(live.filter(x=>x.id!==v.me));
     else if(['cupid','wolves','seer','doc'].includes(ph))h+=`<div class="card c"><div class="big">😴</div><p>Eyes closed. Stay still and quiet.</p></div>`;
     h+=vrCard+liveCard;
-    if(v.lover)h+=`<div class="card">💘 You are in love with <b>${nmOf(v.lover)}</b>. If they die, you die of a broken heart.</div>`;
+    if(v.lover&&ph!=='lovers')h+=`<div class="card">💘 You are in love with <b>${nmOf(v.lover)}</b>. If they die, you die of a broken heart.</div>`;
     if(v.sr)h+=`<div class="card">🔮 Your vision: <b>${nmOf(v.sr.t)}</b> ${v.sr.w?'IS a werewolf!':'is not a werewolf.'}</div>`;
     if(v.host){
       if(ph==='dawn')h+=`<button class="p full" data-a="vote">Start the vote</button>`;
+      if(ph==='lovers')h+=`<button class="p full" data-a="sleep">Everyone has looked: continue the night</button>`;
       if(ph==='dusk')h+=`<button class="p full" data-a="night">Let the night fall</button>`;
       if(['cupid','wolves','seer','doc','vote'].includes(ph))h+=`<button class="full" data-a="skip">Skip waiting for slow players</button>`;
     }else if(['dawn','dusk'].includes(ph))h+=`<p class="m c">Discuss with the village. The host will move things along.</p>`;
-    h+=`<div class="card"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+lab(x)+', '+tag(x.role)+(x.left?', left the game':'')+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover?' 💘':''}${x.id===v.me?' (you)':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
+    h+=`<div class="card"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+lab(x)+', '+tag(x.role)+(x.left?', left the game':'')+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover&&ph!=='lovers'?' 💘':''}${x.id===v.me?' (you)':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
   }
   if(v.host&&ph!=='lobby'&&ph!=='end')h+=ending?`<div class="card c"><p><b>End the game for everyone?</b></p><p class="m">This reveals every role and can’t be undone.</p><button class="p full" style="background:var(--badbg);border-color:var(--badbg);color:#fff;margin-bottom:8px" data-a="endgame">Yes, end the game</button><button class="full" data-a="keep">Keep playing</button></div>`:`<button class="full" style="color:var(--bad)" data-a="askend">End game</button>`;
   $('app').innerHTML=h;
