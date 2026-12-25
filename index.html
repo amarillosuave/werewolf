@@ -41,7 +41,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
-<p class="m c" id="ver">Game version 1.18.0</p>
+<p class="m c" id="ver">Game version 1.18.1</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -74,7 +74,7 @@ const clips=new Map();
 function getBytes(line){
   if(!clips.has(line))clips.set(line,(async()=>{
     for(const ext of ['.mp3','.wav'])try{
-      const r=await fetch('voice/'+fnv(line)+ext+'?v=3');
+      const r=await fetch('voice/'+fnv(line)+ext+'?v=4');
       if(r.ok)return await r.arrayBuffer()
     }catch(e){}
     clips.delete(line);return null; // try again next time it is needed
@@ -90,7 +90,8 @@ function trimPcm(a){
   for(let i=0;i<f&&i<o.length;i++){const g=i/f;o[i]*=g;o[o.length-1-i]*=g}
   return {audio:o,sr:a.sr};
 }
-function schedBuf(a){
+const GAP_SENTENCE=.55,GAP_PASSAGE=.85; // seconds of quiet between clips
+function schedBuf(a,gap=0){
   try{
     kac=kac||new (window.AudioContext||window.webkitAudioContext)();kac.resume();
     a=trimPcm(a);
@@ -98,7 +99,7 @@ function schedBuf(a){
     const s=kac.createBufferSource();s.buffer=b;s.playbackRate.value=.97;
     const dl=kac.createDelay(1),fb=kac.createGain(),wet=kac.createGain();dl.delayTime.value=.2;fb.gain.value=.25;wet.gain.value=.18;
     s.connect(kac.destination);s.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(kac.destination);
-    const t=Math.max(kac.currentTime+.03,kNext);s.start(t);kNext=t+b.duration/.97;
+    const t=Math.max(kac.currentTime+.03,kNext?kNext+gap/spd:0);s.start(t);kNext=t+b.duration/.97;
     kSrcs.push(s);s.onended=()=>{kSrcs=kSrcs.filter(x=>x!==s)};
   }catch(e){console.error(e)}
 }
@@ -134,11 +135,11 @@ async function preload(){ // only on the phone that narrates
 function hush(){spk++;kSrcs.forEach(x=>{try{x.stop()}catch(e){}});kSrcs=[];kNext=0}
 const STAGE_PAUSE=5000; // silence before each new stage, so the last player can close their eyes unseen
 async function speak(said,pause){
-  hush();wake();const my=spk,lines=[].concat(said).flatMap(chunksOf),jobs=lines.map(getClip);
+  hush();wake();const my=spk,starts=new Set(),lines=[].concat(said).flatMap((p,i,all)=>{starts.add(all.slice(0,i).flatMap(chunksOf).length);return chunksOf(p)}),jobs=lines.map(getClip);
   if(pause){await new Promise(r=>setTimeout(r,pause));if(my!==spk)return;kac.resume()}
   for(let i=0;i<lines.length;i++){
     const a=await jobs[i];if(my!==spk)return;
-    if(a)schedBuf(stretch(a,spd));else console.warn('No recording for:',lines[i]);
+    if(a)schedBuf(stretch(a,spd),starts.has(i)?GAP_PASSAGE:GAP_SENTENCE);else console.warn('No recording for:',lines[i]);
   }
 }
 $('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1;ls('ww-spd2',String(spd));speak(TEST)};
