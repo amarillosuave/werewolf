@@ -53,7 +53,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.21.0</p>
+<p class="m c" id="ver">Game version 1.22.0</p>
 </main>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
 <h3>The idea</h3>
@@ -109,7 +109,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <li><b>Odd behaviour?</b> Refresh every phone so they all show the same game version.</li></ul>
 <button class="p full" data-close style="margin-top:10px">Got it</button>
 </div></dialog>
-<script src="story.js?v=1"></script>
+<script src="story.js?v=2"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -141,7 +141,7 @@ const clips=new Map();
 function getBytes(line){
   if(!clips.has(line))clips.set(line,(async()=>{
     for(const ext of ['.mp3','.wav'])try{
-      const r=await fetch('voice/'+fnv(line)+ext+'?v=4');
+      const r=await fetch('voice/'+fnv(line)+ext+'?v=5');
       if(r.ok)return await r.arrayBuffer()
     }catch(e){}
     clips.delete(line);return null; // try again next time it is needed
