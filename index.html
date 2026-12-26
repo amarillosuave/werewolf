@@ -54,7 +54,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.23.0</p>
+<p class="m c" id="ver">Game version 1.24.0</p>
 </main>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
 <h3>The idea</h3>
@@ -66,7 +66,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <li><b>Turn the narrator on for one phone only,</b> ideally one with a speaker. Do the same for ambience.</li>
 <li>The host taps <b>Deal the roles</b>. Look at your role in secret.</li></ol>
 <h3>The roles</h3>
-<dl><dt>🐺 Werewolf</dt><dd>Chooses a victim each night with the rest of the pack. There is 1 wolf, 2 with 7 or more players, and 3 with 11 or more. Two or more living wolves get a private chat on their turn.</dd>
+<dl><dt>🐺 Werewolf</dt><dd>Chooses a victim each night with the rest of the pack. There is 1 wolf, 2 with 7 or more players, and 3 with 11 or more. The host can add one extra. Two or more living wolves get a private chat on their turn.</dd>
 <dt>🔮 Clairvoyant</dt><dd>Checks one player each night and learns whether they are a werewolf.</dd>
 <dt>😇 Guardian Angel</dt><dd>Protects one player from the wolves each night. You may protect yourself.</dd>
 <dt>💘 Cupid (optional, 5 or more players)</dt><dd>Makes two players fall in love on the first night, and may choose themselves. If one lover dies, so does the other.</dd>
@@ -328,7 +328,7 @@ async function hostGame(old){
   let up=false;
   peer.on('open',()=>{
     clearTimeout(to);if(up)return;up=true;awake();
-    if(old){G=old.G;G.pot=G.pot||{heal:true,poison:true};botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,hunter:false,alch:false,openVotes:true,lovers:null,segs:[],fate:[],narr:'',players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    if(old){G=old.G;G.pot=G.pot||{heal:true,poison:true};botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,hunter:false,alch:false,plus:false,openVotes:true,lovers:null,segs:[],fate:[],narr:'',players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
     if(!old){say(...tell('welcome'));G.n=1}
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();if(old)engine();
@@ -489,9 +489,10 @@ function kick(id){
 }
 // Who is in the game: optional roles join in this order while at least one Villager is left
 function cast(n,o){
-  const w=n>=11?3:n>=7?2:1,x=[];let room=n-w-3;
+  let w=n>=11?3:n>=7?2:1;const plus=!!o.plus&&n-(w+1)>=w+3;if(plus)w++; // an extra wolf still leaves the others at least two ahead
+  const x=[];let room=n-w-3;
   for(const k of ['cupid','hunter','alch'])if(o[k]&&room>0){x.push(k);room--}
-  return {w,x,vill:Math.max(0,n-w-2-x.length)};
+  return {w,x,plus,vill:Math.max(0,n-w-2-x.length)};
 }
 const Hx={
   start(){
@@ -515,7 +516,7 @@ const Hx={
 function view(id){
   
   const p=G.players[id],mr=G.phase==='lobby'?null:p.role,a=G.acts[id];
-  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(['dusk','end','hunter'].includes(G.phase)))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&(a.t==='none'||G.players[a.t])}).map(i=>({from:G.players[i].name,to:G.acts[i].t==='none'?null:G.players[G.acts[i].t].name})):null,closing:!!G.closing&&(G.phase==='vote'||(G.phase==='wolves'&&mr==='wolf'&&p.alive)),chat:packOpen()&&mr==='wolf'&&p.alive?(G.chat||[]).map(m=>({n:G.players[m.from]?.name||'?',me:m.from===id,t:m.t})):null,pack:G.phase==='wolves'&&mr==='wolf'&&p.alive?of('wolf').filter(i=>i!==id).map(i=>{const a=G.acts[i];return {name:G.players[i].name,to:a&&a.r===G.round&&a.ph==='wolves'&&G.players[a.t]?G.players[a.t].name:null}}):null,cupidOn:G.cupid,hunterOn:!!G.hunter,alchOn:!!G.alch,hunt:G.phase==='hunter'?{me:id===G.hunt,name:G.players[G.hunt]?.name}:null,brew:G.phase==='alch'&&mr==='alch'&&p.alive?{victim:G.wt,...G.pot}:null,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
+  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(['dusk','end','hunter'].includes(G.phase)))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&(a.t==='none'||G.players[a.t])}).map(i=>({from:G.players[i].name,to:G.acts[i].t==='none'?null:G.players[G.acts[i].t].name})):null,closing:!!G.closing&&(G.phase==='vote'||(G.phase==='wolves'&&mr==='wolf'&&p.alive)),chat:packOpen()&&mr==='wolf'&&p.alive?(G.chat||[]).map(m=>({n:G.players[m.from]?.name||'?',me:m.from===id,t:m.t})):null,pack:G.phase==='wolves'&&mr==='wolf'&&p.alive?of('wolf').filter(i=>i!==id).map(i=>{const a=G.acts[i];return {name:G.players[i].name,to:a&&a.r===G.round&&a.ph==='wolves'&&G.players[a.t]?G.players[a.t].name:null}}):null,cupidOn:G.cupid,hunterOn:!!G.hunter,alchOn:!!G.alch,plusOn:!!G.plus,hunt:G.phase==='hunter'?{me:id===G.hunt,name:G.players[G.hunt]?.name}:null,brew:G.phase==='alch'&&mr==='alch'&&p.alive?{victim:G.wt,...G.pot}:null,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
     list:Object.keys(G.players).map(i=>{const q=G.players[i],vis=(!q.alive||G.phase==='end'||(mr==='wolf'&&q.role==='wolf'));return {id:i,name:q.name,alive:q.alive,role:vis?q.role:null,occ:vis?q.occ:null,left:!!q.left,off:id==='host'&&offline(i)}}),
     cur:a&&a.r===G.round&&a.ph===G.phase?a.t:null,
     sr:mr==='seer'&&G.sr&&G.sr.r===G.round?G.sr:null};
@@ -552,10 +553,10 @@ function bots(){
 
 /* ---------- UI ---------- */
 function castNote(v){ // what the host's choices mean for this many players
-  const n=v.list.length,o={cupid:v.cupidOn,hunter:v.hunterOn,alch:v.alchOn};if(n<4)return '';
+  const n=v.list.length,o={cupid:v.cupidOn,hunter:v.hunterOn,alch:v.alchOn,plus:v.plusOn};if(n<4)return '';
   const c=cast(n,o),out=['cupid','hunter','alch'].filter(k=>o[k]&&!c.x.includes(k));
-  const need=k=>{for(let i=n+1;i<=20;i++)if(cast(i,o).x.includes(k))return i};
-  return `<p class="m" style="margin:8px 0">With ${n} players: ${c.w} ${c.w>1?'Werewolves':'Werewolf'}, Clairvoyant, Guardian Angel${c.x.map(k=>', '+R[k].n).join('')} and ${c.vill} ${c.vill===1?'Villager':'Villagers'}.${out.map(k=>` ${R[k].n} needs ${need(k)} players with these choices.`).join('')}</p>`;
+  const need=f=>{for(let i=n+1;i<=20;i++)if(f(cast(i,o)))return i};
+  return `<p class="m" style="margin:8px 0">With ${n} players: ${c.w} ${c.w>1?'Werewolves':'Werewolf'}, Clairvoyant, Guardian Angel${c.x.map(k=>', '+R[k].n).join('')} and ${c.vill} ${c.vill===1?'Villager':'Villagers'}.${out.map(k=>` ${R[k].n} needs ${need(c=>c.x.includes(k))} players with these choices.`).join('')}${o.plus&&!c.plus?` The extra werewolf needs ${need(c=>c.plus)} players.`:''}</p>`;
 }
 function render(){
   const v=V;if(!v)return;document.body.classList.remove('home');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
@@ -586,7 +587,7 @@ function render(){
   if(ph==='lobby'){
     const link=location.origin+location.pathname+'?r='+v.code;
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
-    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label>${[['hun','hunterOn','Hunter 🏹',['hunter','shot']],['alc','alchOn','Alchemist ⚗️',['alch','poison']]].map(([id,on,n,k])=>`<label style="display:block;margin-top:6px"><input type="checkbox" id="${id}" ${v[on]?'checked':''} style="width:auto;margin-right:8px">Include the ${n}${voiced(...k)?'':' <span class="m">(narrator not recorded yet)</span>'}</label>`).join('')}${castNote(v)}<label style="display:block;margin-top:6px"><input type="checkbox" id="ov" ${v.openVotes?'checked':''} style="width:auto;margin-right:8px">Open voting: show votes as they’re cast</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
+    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label>${[['hun','hunterOn','Hunter 🏹',['hunter','shot']],['alc','alchOn','Alchemist ⚗️',['alch','poison']]].map(([id,on,n,k])=>`<label style="display:block;margin-top:6px"><input type="checkbox" id="${id}" ${v[on]?'checked':''} style="width:auto;margin-right:8px">Include the ${n}${voiced(...k)?'':' <span class="m">(narrator not recorded yet)</span>'}</label>`).join('')}<label style="display:block;margin-top:6px"><input type="checkbox" id="plw" ${v.plusOn?'checked':''} style="width:auto;margin-right:8px">Add 1 extra werewolf 🐺 (harder for the village)</label>${castNote(v)}<label style="display:block;margin-top:6px"><input type="checkbox" id="ov" ${v.openVotes?'checked':''} style="width:auto;margin-right:8px">Open voting: show votes as they’re cast</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
     h+=v.host?(`<button class="full" data-a="addbot">🎭 Practice mode: add a practice player</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
@@ -621,7 +622,7 @@ function render(){
   if(v.host&&ph!=='lobby'&&ph!=='end')h+=ending?`<div class="card c late"><p><b>End the game for everyone?</b></p><p class="m">This reveals every role and can’t be undone.</p><button class="p full" style="background:var(--badbg);border-color:var(--badbg);color:#fff;margin-bottom:8px" data-a="endgame">Yes, end the game</button><button class="full" data-a="keep">Keep playing</button></div>`:`<button class="full late" style="color:var(--bad)" data-a="askend">End game</button>`;
   $('app').innerHTML=h;packChat(v.chat);
 }
-$('app').addEventListener('change',e=>{const opt={cup:'cupid',hun:'hunter',alc:'alch'}[e.target.id];if(opt&&isHost&&G.phase==='lobby'){G[opt]=e.target.checked;push();return}
+$('app').addEventListener('change',e=>{const opt={cup:'cupid',hun:'hunter',alc:'alch',plw:'plus'}[e.target.id];if(opt&&isHost&&G.phase==='lobby'){G[opt]=e.target.checked;push();return}
   if(e.target.id==='ov'&&isHost&&G.phase==='lobby'){G.openVotes=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){N=STORIES[e.target.value].N;G.story=e.target.value;say(...tell('welcome'));push()}});
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
