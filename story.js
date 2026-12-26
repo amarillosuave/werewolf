@@ -198,6 +198,34 @@ const TALES={
    [
     "Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood. The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!"
    ]
+  ],
+  "alch": [
+   [
+    "The light of the angel passes over the rooftops and is gone. Alchemist, awaken.",
+    "An owl calls twice from the churchyard wall, then thinks better of it. Alchemist, awaken."
+   ],
+   [
+    "Two bottles wait beneath your floorboards, one for mercy and one for murder. Look at your device, and decide if tonight needs either.",
+    "Green fire burns low beneath your cauldron. Look at your device, and learn what the night has done before you reach for a bottle."
+   ]
+  ],
+  "poison": [
+   [
+    "In the lane behind the chapel lies one with no wound at all. Their lips are black, and a small glass bottle rolls against the wall.",
+    "One door stays shut this morning. Inside, a neighbor sits upright at the table, stone cold, with a bitter smell rising from the cup."
+   ]
+  ],
+  "hunter": [
+   [
+    "The dead one was a Hunter, and a Hunter never leaves a debt unpaid. One silver bolt is still waiting in the crossbow. Hunter, name your mark.",
+    "Around the Hunter’s neck hangs a wire, and the wire runs to a trap set long ago. Hunter, choose who it closes on."
+   ]
+  ],
+  "shot": [
+   [
+    "The string snaps, and the bolt crosses the square before anyone can scream. Someone in the crowd looks down at their own chest, and folds.",
+    "Iron jaws close somewhere in the crowd. When the screaming stops, there is one more grave to dig."
+   ]
   ]
  },
  "pirate": {
@@ -208,6 +236,7 @@ const TALES={
    ],
    [
     "A stranger’s coat hangs in the galley, still wet, and it is far too large for any man here. Muster on deck, and trust your eyes.",
+    "~Something came aboard in the last harbor, something that wears a sailor’s face and hungers for more than rum. Gather on deck, and learn who among you can be trusted.",
     "The ship’s book holds one name that nobody remembers writing. Come up on deck, and look hard at each other."
    ]
   ],
@@ -223,17 +252,20 @@ const TALES={
   ],
   "cupid": [
    [
-    "Everyone, keep your eyes closed. Cupid, awaken. Two hearts aboard this ship are about to be tied with the same rope. Choose them."
+    "Everyone, keep your eyes closed. Cupid, awaken. Two hearts aboard this ship are about to be tied with the same rope. Choose them.",
+    "~Before the night truly begins, an older power stirs aboard the ship. Everyone, keep your eyes closed. Cupid, awaken. Choose two souls whose fates will be bound together by an arrow."
    ]
   ],
   "open": [
    [
-    "Everyone, open your eyes. Look at your device, and do not let your face betray you."
+    "Everyone, open your eyes. Look at your device, and do not let your face betray you.",
+    "~Everyone, open your eyes. Look now at your device."
    ]
   ],
   "lovers": [
    [
-    "Lovers, your phones will show whose heart is tied to yours. Cut one rope, and both of you go under."
+    "Lovers, your phones will show whose heart is tied to yours. Cut one rope, and both of you go under.",
+    "~Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief."
    ]
   ],
   "wolves": [
@@ -245,6 +277,7 @@ const TALES={
    ],
    [
     "Everyone, close your eyes. Up in the crow’s nest, a lookout grips the rail, and his fingernails sink into the wood.",
+    "~Everyone, close your eyes. Below decks, a terrible transformation is taking place, bones twisting, fangs breaking through bleeding gums.",
     "Everyone, close your eyes. Behind the rum barrels, a sailor claws at his own ribs until something else climbs out.",
     "Everyone, close your eyes. In the bilge, among the rats, a pair of hands becomes a pair of paws."
    ],
@@ -279,6 +312,7 @@ const TALES={
    ],
    [
     "Choose the hammock you will stand beside until the dark is over.",
+    "~Choose the sailor you will shield from the claws tonight.",
     "Choose one sailor, and fold your wings around them until sunrise."
    ]
   ],
@@ -300,7 +334,9 @@ const TALES={
   "heart": [
    [
     "A sailor looks once at their beloved, lays a hand on their own chest, and simply stops. No surgeon could have mended it.",
-    "Two hearts were lashed together, and one has gone down. The other follows before the wave has passed."
+    "Two hearts were lashed together, and one has gone down. The other follows before the wave has passed.",
+    "~One heart, bound by the arrow of love, sees the broken body of another and falls to its knees. A single shuddering breath, a whimper, and the light goes out. Grief has killed what the claws could not.",
+    "~The loss is too terrible to bear. A lover staggers, and collapses beside their beloved, their heart stopped cold. Taken by sorrow. Some wounds do not bleed."
    ]
   ],
   "spared": [
@@ -340,7 +376,8 @@ const TALES={
    ],
    [
     "The sea demands an answer, and so does the crew. Cast your vote, and send one soul over the side.",
-    "Drop your marker in the hat, and drop it honestly. Vote for the sailor you want off this ship."
+    "Drop your marker in the hat, and drop it honestly. Vote for the sailor you want off this ship.",
+    "~The crew can bear no more bloodshed. Point to the one you believe is a werewolf, and cast your vote."
    ]
   ],
   "hang": [
@@ -372,12 +409,14 @@ const TALES={
    ],
    [
     "Sleep lightly, sailors. The dark has sharper teeth than any shark.",
-    "Lash your door shut, and pray the knots hold until the morning bell."
+    "Lash your door shut, and pray the knots hold until the morning bell.",
+    "~Night is coming. Pray the morning finds you breathing."
    ]
   ],
   "winV": [
    [
     "The crew throws the last of the fur into the sea and scrubs the deck until noon. For the first time in weeks, somebody sings. The villagers win!",
+    "~The last werewolf lies dead upon the deck, its human face returning in death. A cold wind tears the fog away, and ahead, at last, a thin line of land appears. The Salty Siren is free. The villagers win!",
     "The last beast goes over the rail with the anchor chain around its neck. The wind returns, and the Siren sails for home. The villagers win!"
    ]
   ],
@@ -389,7 +428,36 @@ const TALES={
   ],
   "winL": [
    [
-    "Two lovers stand alone at the wheel. The sea is wide, and nobody is left to follow. The lovers win!"
+    "Two lovers stand alone at the wheel. The sea is wide, and nobody is left to follow. The lovers win!",
+    "~Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood. The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!"
+   ]
+  ],
+  "alch": [
+   [
+    "The halo on the mast gutters out, and the stars do not replace it. Alchemist, awaken.",
+    "The ship’s lamp swings twice with no hand to move it. Alchemist, awaken."
+   ],
+   [
+    "In your sea chest, wrapped in wool, are two vials. One pulls a soul back from the deep, and one sends it there. Look at your device, and choose with care.",
+    "The surgeon’s cabinet is open, and only you know which bottles are labeled falsely. Look at your device, and see who needs a doctor."
+   ]
+  ],
+  "poison": [
+   [
+    "One hammock is still swinging, though the sailor in it is not. There is froth on their lips, and the rum beside them smells of almonds.",
+    "A sailor is found at the mess table with a spoon in hand and eyes like glass. Even the rats have left the stew alone."
+   ]
+  ],
+  "hunter": [
+   [
+    "The dead sailor was a Hunter, and their harpoon is still tied to its line. One pull will set it flying. Hunter, choose who it finds.",
+    "In the Hunter’s cold hand is a flintlock, and the hammer is already back. Hunter, pick your target."
+   ]
+  ],
+  "shot": [
+   [
+    "The harpoon sings across the deck and pins one more soul to the mast.",
+    "The pistol cracks, the gulls scatter, and another sailor drops to the planks with a look of great surprise."
    ]
   ]
  },
@@ -411,22 +479,26 @@ const TALES={
    ],
    [
     "Your medical file has just been unlocked. Look at your device, and read the line that the doctors tried to hide.",
-    "Your scan has come back with an anomaly. Look at your device, alone, and tell no one what it says."
+    "Your scan has come back with an anomaly. Look at your device, alone, and tell no one what it says.",
+    "~In the stillness of your own thoughts, a secret stirs. Look at your device and learn who you truly are. Speak of it to no one, for out here a single whisper can be a death sentence."
    ]
   ],
   "cupid": [
    [
-    "Everyone, keep your eyes closed. Cupid, awaken. Your arrow needs no gravity. Choose two of the crew to fall for each other."
+    "Everyone, keep your eyes closed. Cupid, awaken. Your arrow needs no gravity. Choose two of the crew to fall for each other.",
+    "~Before the night truly begins, an older power stirs within the station. Everyone, keep your eyes closed. Cupid, awaken. Choose two crew members whose fates will be bound together by an arrow."
    ]
   ],
   "open": [
    [
-    "Everyone, open your eyes. Check the message on your device, and keep your reaction off the record."
+    "Everyone, open your eyes. Check the message on your device, and keep your reaction off the record.",
+    "~Everyone, open your eyes. Look now at your device."
    ]
   ],
   "lovers": [
    [
-    "Lovers, your screens will show whose pulse is linked to yours. If one line goes flat, so will the other."
+    "Lovers, your screens will show whose pulse is linked to yours. If one line goes flat, so will the other.",
+    "~Lovers, look at your devices to see who holds your heart. If one of you falls, the other will not long survive the grief."
    ]
   ],
   "wolves": [
@@ -438,6 +510,7 @@ const TALES={
    ],
    [
     "Everyone, close your eyes. Down in the reactor hall, a technician’s shadow stands up on its own, and it has a tail.",
+    "~Everyone, close your eyes. Somewhere in the lower decks, a terrible transformation is taking place, bones snapping, claws tearing through glove and sleeve.",
     "Everyone, close your eyes. In the quarantine ward, a heartbeat on the monitor doubles, then doubles again.",
     "Everyone, close your eyes. Inside an empty pressure suit, something begins to grow until the seams split."
    ],
@@ -448,6 +521,7 @@ const TALES={
   ],
   "seer": [
    [
+    "~The wolves slink back into the maintenance shafts, their eyes glowing in the dark.",
     "The motion sensors fall still, all except one.",
     "A vent cover clicks back into place. The corridor is empty again, or nearly."
    ],
@@ -457,6 +531,7 @@ const TALES={
    ],
    [
     "Point to a name on the crew list, and wait for the light beside it to change.",
+    "~Point to the crew member you believe is a werewolf, and the dark will answer.",
     "Point to one of them, and the signal will tell you what the blood tests missed."
    ]
   ],
@@ -467,11 +542,13 @@ const TALES={
    ],
    [
     "The night shift is empty but for you. Choose one crew member, and stand between them and the door.",
+    "~Unseen, you drift through the sleeping station like a pale light. Choose the one soul you will shield from the claws tonight.",
     "Every bunk shows a small green light, and one is about to turn red. Choose whose light you will keep burning."
    ]
   ],
   "dead": [
    [
+    "~The morning cycle begins with an alarm, shrill and endless. Someone has died, and not from any malfunction. The door to the crew quarters has been ripped from its rails, and the floor is slick with blood that smears across the bulkheads in long, frantic streaks. In the corner, folded against the wall, lies what is left of a friend, the face frozen in a scream.",
     "An airlock cycles open at dawn, and the crew finds a body sprawled against the inner door, the suit torn open, the helmet cracked and filled with blood.",
     "A scream echoes through the hydroponics bay as the morning shift arrives. The plants are trampled and the water tanks are stained pink. Among the ruined greenery lie the remains of one of the crew, a trail of blood leading into the dark of the vents.",
     "The water from the showers runs red this morning. The engineers follow the pipe, and find one of your own folded inside the tank.",
@@ -487,7 +564,9 @@ const TALES={
   "heart": [
    [
     "Two heart monitors were beating in time. One has stopped, and with no fault in the wiring, the other stops too.",
-    "They kneel beside the one they loved, and their own pulse slows to nothing. No alarm sounds for grief."
+    "They kneel beside the one they loved, and their own pulse slows to nothing. No alarm sounds for grief.",
+    "~One heart, bound by the arrow of love, sees the broken body of another and falls to its knees. A single shuddering breath, a whimper, and the light goes out. Grief has killed what the claws could not.",
+    "~The loss is too terrible to bear. A lover staggers, and collapses beside their beloved, their heart stopped cold. Taken by sorrow. Some wounds do not bleed."
    ]
   ],
   "spared": [
@@ -497,7 +576,8 @@ const TALES={
    ],
    [
     "A steel door has been bent inward, and the claws that bent it were stopped an arm’s length from a bunk.",
-    "The life signs are all present, every one. Something left in a hurry through the vents, and it left bleeding."
+    "The life signs are all present, every one. Something left in a hurry through the vents, and it left bleeding.",
+    "~Every face is accounted for. Yet the corridor doors are scarred by deep gouges, and long claw marks score the glass of the observation deck. Something prowled the station last night, and something stopped it. The hunt is not over."
    ]
   ],
   "beats": [
@@ -517,7 +597,8 @@ const TALES={
    ],
    [
     "Compare your stories, and check them against the clock. Someone’s night has an hour missing.",
-    "Oxygen is limited, and so is patience. Say who you suspect, and say why."
+    "Oxygen is limited, and so is patience. Say who you suspect, and say why.",
+    "~Speak. Accuse. Defend yourselves. Time is running out."
    ]
   ],
   "vote": [
@@ -527,7 +608,8 @@ const TALES={
    ],
    [
     "One vote each, logged and final. Choose the crew member you believe is no longer human.",
-    "Enter your vote, and stand clear of the inner door. The crew will act on the result at once."
+    "Enter your vote, and stand clear of the inner door. The crew will act on the result at once.",
+    "~Point to the one you believe is a werewolf, and cast your vote."
    ]
   ],
   "hang": [
@@ -549,16 +631,19 @@ const TALES={
    ],
    [
     "The vote is void. Whatever hides inside these walls has bought itself another night.",
+    "~Tempers flare and tools clatter to the floor. No one will be sent into the void today, and somewhere in the walls, something waits patiently.",
     "The airlock stays sealed. Something that should not be breathing breathes a sigh of relief."
    ]
   ],
   "dusk": [
    [
     "The cleaning robots return to their docks, and one of them is late. The corridors empty faster than they did yesterday.",
+    "~The station dims into its night cycle and the red lamps wake in the corridors. Doors seal, bolts slam home, and the crew retreat to their bunks, clutching what weapons they can find.",
     "The Earth sets behind the antenna mast, and the last blue light leaves the windows. The heaters begin to fail."
    ],
    [
     "Stay in pairs if you can, and count your partner’s fingers before you turn out the light.",
+    "~Night is coming. Pray the morning finds you alive.",
     "Check your locks twice, crew. Whatever is out there already knows the code."
    ]
   ],
@@ -571,12 +656,42 @@ const TALES={
   "winW": [
    [
     "Every seat in the command hall is empty, and every chair has been scratched to ribbons. The werewolves win!",
+    "~The last cry cuts off, and silence reigns over Moon Base Lupus. The lights fade one by one, the airlocks hang open, and a long howl rolls through the empty corridors. The station now belongs to the pack. The werewolves win!",
     "The beacon still transmits, calm and friendly, asking for a rescue crew. Something sits beside the microphone, waiting. The werewolves win!"
    ]
   ],
   "winL": [
    [
-    "One escape pod leaves the silent base with two aboard, hand in hand, and only one of them entirely human. The lovers win!"
+    "One escape pod leaves the silent base with two aboard, hand in hand, and only one of them entirely human. The lovers win!",
+    "~Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood. The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!"
+   ]
+  ],
+  "alch": [
+   [
+    "The pale light passes out through the hull and is lost among the stars. Alchemist, awaken.",
+    "In the medical lab, a centrifuge winds slowly down. Alchemist, awaken."
+   ],
+   [
+    "Two syringes lie in your tray, one blue and one black. Look at your device, and read the casualty report before you touch either.",
+    "Your cabinet opens only to your thumbprint, and it holds one cure and one mistake. Look at your device, and make your decision."
+   ]
+  ],
+  "poison": [
+   [
+    "A crew member is found strapped in their chair, calm and blue, with a needle mark behind one ear. The sensors list the cause of death as unknown.",
+    "The air in one cabin reads as toxic, though only for the person who slept there. They will not be waking for this shift."
+   ]
+  ],
+  "hunter": [
+   [
+    "The deceased was a Hunter, and their sidearm is still linked to the station’s targeting system. It needs one name. Hunter, give the order.",
+    "A light on the Hunter’s belt begins to blink. The drone they programmed has one instruction left to fill. Hunter, transmit your target."
+   ]
+  ],
+  "shot": [
+   [
+    "There is a flash, a smell of burnt metal, and one more empty uniform on the floor.",
+    "The drone turns once, fires once, and returns politely to its charger. Someone in the crew does not get up."
    ]
   ]
  },
@@ -588,6 +703,7 @@ const TALES={
    ],
    [
     "A set of footprints leads up to the lodge, and halfway along they stop being human. Find a chair by the hearth, and choose your neighbors with care.",
+    "~The fire burns low, shadows crowd the great hall, and one of the guests huddled around it is not what they seem. Gather close, and learn who you can trust.",
     "The guest book has one signature more than there are coats on the rack. Come in from the cold, and study your companions."
    ]
   ],
@@ -598,22 +714,26 @@ const TALES={
    ],
    [
     "Look at your device, and learn what the snow has been hiding. Breathe no word of it, for sound carries in these halls.",
-    "There is a note beneath your pillow in your own handwriting. Look at your device, and read what you wrote."
+    "There is a note beneath your pillow in your own handwriting. Look at your device, and read what you wrote.",
+    "~In the stillness of your own mind, a secret stirs. Look at your device and learn who you truly are. Speak of it to no one, for in this lodge a single whisper can be a death sentence."
    ]
   ],
   "cupid": [
    [
-    "Everyone, keep your eyes closed. Cupid, awaken. Two guests have been stealing glances across the fire. Choose which two."
+    "Everyone, keep your eyes closed. Cupid, awaken. Two guests have been stealing glances across the fire. Choose which two.",
+    "~Before the night truly begins, an older power stirs within the lodge. Everyone, keep your eyes closed. Cupid, awaken. Choose two guests whose fates will be bound together by an arrow."
    ]
   ],
   "open": [
    [
-    "Everyone, open your eyes. Read the note on your device, and give nothing away."
+    "Everyone, open your eyes. Read the note on your device, and give nothing away.",
+    "~Everyone, open your eyes. Look now at your device."
    ]
   ],
   "lovers": [
    [
-    "Lovers, your phones will show who keeps you warm. If one of you goes cold, the other will freeze beside them."
+    "Lovers, your phones will show who keeps you warm. If one of you goes cold, the other will freeze beside them.",
+    "~Lovers, look at your phones to see who holds your heart. If one of you falls, the other will not long survive the grief."
    ]
   ],
   "wolves": [
@@ -625,6 +745,7 @@ const TALES={
    ],
    [
     "Everyone, close your eyes. Beneath a frozen balcony, a guest howls at the pain, and then simply howls.",
+    "~The guests retreat to their rooms and bar their doors. Everyone, close your eyes. Out in the snow, a terrible transformation is taking place, bones twisting, fur bursting through frozen skin, eyes glowing amber in the dark.",
     "Everyone, close your eyes. In the sauna, through the steam, a guest drops to all fours and does not get up again.",
     "Everyone, close your eyes. Among the ski jackets on the wall, one of them begins to breathe."
    ],
@@ -636,7 +757,8 @@ const TALES={
   "seer": [
    [
     "Paw prints fill slowly with fresh snow outside the kitchen door. Clairvoyant, awaken.",
-    "A door clicks shut at the end of the east wing. Clairvoyant, awaken, and breathe upon the glass."
+    "A door clicks shut at the end of the east wing. Clairvoyant, awaken, and breathe upon the glass.",
+    "~The wolves slip back into the storm, their breath steaming. Clairvoyant, awaken."
    ],
    [
     "The frost on the windows forms strange pictures, and a whisper rises from the cold.",
@@ -644,21 +766,25 @@ const TALES={
    ],
    [
     "Point to one of the sleepers upstairs, and the card will turn itself over.",
+    "~Point to the guest you believe is a werewolf, and the winter will tell you the truth.",
     "Point to the guest who troubles you, and the frost will spell out the answer."
    ]
   ],
   "doc": [
    [
     "The cold whisper dies in the chimney. Guardian Angel, awaken, and step out of the painting on the landing.",
+    "~The visions fade like melting snow. Guardian Angel, awaken. Unseen, you drift through the dark halls on pale wings.",
     "The frost melts from the window, and its pictures run like tears. Guardian Angel, awaken, and walk the halls without a footprint."
    ],
    [
     "A single candle must last until sunrise. Choose the guest you will light it for.",
+    "~Choose the guest you will shield from the claws tonight.",
     "One of these doors will be tried before morning. Choose the guest whose door you will hold shut."
    ]
   ],
   "dead": [
    [
+    "~Grey dawn seeps across the mountains, and a scream shatters the silence of the lodge. Someone has died, and not by cold or accident. A bedroom door hangs in splinters, and blood is sprayed across the walls and the white sheets in great ragged arcs. In the tangle of the bed lies one of the guests, throat torn out and chest ripped open.",
     "Dawn breaks pale over the mountains, and a trail of blood leads from the lodge across the snow. At its end, half buried in a crimson drift, the guests find one of their own. A scattering of bones, a shred of coat, one gloved hand still clutching at the white.",
     "The grandfather clock strikes dawn, and a guest stumbles into the great hall, white-faced and shaking. The guests find one of their own, opened from throat to belly, the stone floor swimming in blood.",
     "The breakfast gong is rung, and one chair stays empty. They find the missing guest in the ski room, hung neatly among the jackets.",
@@ -674,16 +800,20 @@ const TALES={
   "heart": [
    [
     "A guest reaches for a hand that has already gone cold, and the chill runs all the way to their own heart.",
-    "The second heart breaks with a sound like ice giving way on a lake. No one could have reached them in time."
+    "The second heart breaks with a sound like ice giving way on a lake. No one could have reached them in time.",
+    "~One heart, bound by the arrow of love, sees the broken body of another and falls to its knees. A single shuddering breath, a whimper, and the light goes out. Grief has killed what the claws could not.",
+    "~The loss is too terrible to bear. A lover staggers, and collapses beside their beloved, their heart stopped cold. Taken by sorrow. Some wounds do not bleed."
    ]
   ],
   "spared": [
    [
     "The shutters are thrown open on a white and silent morning, and every guest comes down to breakfast.",
-    "The cook counts the plates, and counts the guests, and this time the numbers agree."
+    "The cook counts the plates, and counts the guests, and this time the numbers agree.",
+    "~Dawn breaks pale over the mountains, and the guests emerge from their rooms one by one, white-lipped and trembling, counting each other like frightened children."
    ],
    [
     "The cellar door has been clawed almost through, and the bolt is still warm to the touch. Everyone is alive, and nobody can explain it.",
+    "~Every guest lives. Yet the great doors are scored with fresh gouges, and a trail of huge, wet prints circles the lodge before vanishing into the storm. Something turned the beast away tonight. The nightmare is not over.",
     "There is a wolf-shaped hole in the snow below a balcony, as though something had been thrown from it."
    ]
   ],
@@ -710,11 +840,13 @@ const TALES={
   "vote": [
    [
     "The dinner bell is rung, though nobody has any appetite. It is time to settle the bill.",
+    "~The wind howls and the fire hisses in the grate. The guests can bear no more blood.",
     "The heavy front door is unbolted, and the storm leans in to listen. There is room outside for one."
    ],
    [
     "Write the name in the frost, and stand by it. Vote for the guest you would put out in the snow.",
-    "One guest checks out tonight, whether they have packed or not. Cast your vote."
+    "One guest checks out tonight, whether they have packed or not. Cast your vote.",
+    "~Point to the one you believe is a werewolf, and cast your vote."
    ]
   ],
   "hang": [
@@ -735,6 +867,7 @@ const TALES={
     "Everyone has a theory, and no two of them fit. The argument burns out long before the fire does."
    ],
    [
+    "~No one will be cast into the storm today, and somewhere in the drifts the beast waits.",
     "The door stays bolted, with the killer on the warm side of it."
    ]
   ],
@@ -745,26 +878,58 @@ const TALES={
    ],
    [
     "Take a candle up with you, and do not let it out of your sight.",
-    "Put a chair beneath the door handle, and pray it is still there at sunrise."
+    "Put a chair beneath the door handle, and pray it is still there at sunrise.",
+    "~Night is coming. Pray the morning finds you breathing."
    ]
   ],
   "winV": [
    [
     "The rescue party finds the front door open and coffee on the stove. The guests who are left walk out into the sunlight without looking back. The villagers win!",
+    "~The last werewolf lies dead in the snow, its human face returning in the cold. The blizzard breaks, and a pale sun spills across the white peaks. Far below, the first plow rumbles up the road. Chateau Frostbite is saved. The villagers win!",
     "The last beast shrinks back into a guest, small and still upon the rug. The telephone rings, and someone remembers how to answer. The villagers win!"
    ]
   ],
   "winW": [
    [
     "Nobody is left to feed the fire, and nobody left in the lodge can feel the cold. They run together down the white slope beneath the moon. The werewolves win!",
+    "~The last cry is swallowed by the wind, and Chateau Frostbite falls silent. The fire dies, the doors swing open to the storm, and a long howl rolls across the snowy peaks. The lodge belongs to the pack. The werewolves win!",
     "The chimney of Chateau Frostbite smokes again, and the beds are freshly made. New guests are expected on Friday. The werewolves win!"
    ]
   ],
   "winL": [
    [
-    "Two lovers dance alone in the great hall, to no music at all. One of them casts the shadow of a wolf. The lovers win!"
+    "Two lovers dance alone in the great hall, to no music at all. One of them casts the shadow of a wolf. The lovers win!",
+    "~Amid the ruin and the silence, two survivors remain, bound by an arrow and by blood. The monsters are gone, the village is dust, but love has outlasted fang and rope alike. The lovers win!"
+   ]
+  ],
+  "alch": [
+   [
+    "The footsteps no one heard have reached the end of the hall. Alchemist, awaken.",
+    "Behind the bar, a row of glasses begins to ring very softly. Alchemist, awaken."
+   ],
+   [
+    "Among the liqueurs are two bottles without labels. One warms the dead, and one chills the living. Look at your device, and decide what to pour.",
+    "The kettle in your room has boiled, and the herbs are laid out in two neat piles. Look at your device, and see how the evening has gone."
+   ]
+  ],
+  "poison": [
+   [
+    "A guest is found in the reading chair with a book in their lap and frost on their lips. The cocoa beside them has not been finished.",
+    "Room nine does not answer. The guest inside is tucked in neatly, with a peppermint on the pillow and no pulse at all."
+   ]
+  ],
+  "hunter": [
+   [
+    "The dead guest was a Hunter, and the rifle over the mantelpiece was never just for show. Hunter, choose who it is pointing at.",
+    "The Hunter left a loaded flare gun in the umbrella stand, and a very clear set of instructions. Hunter, name the guest."
+   ]
+  ],
+  "shot": [
+   [
+    "The shot rings off every peak in the valley. When the echo fades, the great hall is one guest quieter.",
+    "A red light blooms inside the lodge, and then there is smoke, and then there is one coat too many on the rack."
    ]
   ]
  }
 };
-const PENDING=new Set([]);
+const PENDING=new Set(["13da0a0", "15c61e04", "1a9213c9", "21c67d82", "2be8597b", "2c66d7ef", "385b8b40", "39f60941", "3ee0137", "4488b2db", "44997fbc", "4d0e27aa", "4d724122", "4e390ca3", "4fa0208a", "4fb5bf48", "52749800", "5de435d9", "62a6ec20", "64be15fc", "73a466e8", "77ac4855", "7b9e28fd", "7d52e939", "7f03f007", "7f414115", "84f1b11c", "8bdf94b0", "90b36fdb", "9c2da52e", "9c9bfdfd", "9eb7a251", "9fa80e00", "a55d359c", "a968c1db", "b6b37d26", "b8aa81bc", "b95c6d5a", "ba28b308", "bc00fde3", "bc4b80fe", "bde28232", "c0b5ba96", "c42235a9", "cae76c88", "cb54d1da", "d86adfec", "d930fd90", "db231d48", "e3754850", "ee28600", "effaeb42", "f6c52bb", "fbb2fbf0", "fbbfada4", "fc332992", "fc5b6c98", "fc7a4cd9"]);
