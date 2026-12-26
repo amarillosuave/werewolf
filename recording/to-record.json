@@ -1,0 +1,890 @@
+[
+ {
+  "id": "5effbe26",
+  "text": "This is Moonhollow, where the road ends and the forest begins. Strangers do not stay here, and lately, neither do the living."
+ },
+ {
+  "id": "a7f78ee8",
+  "text": "Three graves were dug this month, and something has opened them all. Sit close to the fire, and trust no one beside you."
+ },
+ {
+  "id": "42e1b3b0",
+  "text": "The candle beside you flickers, though there is no draught. Something in your blood already knows the truth."
+ },
+ {
+  "id": "5cb258ec",
+  "text": "A dog whimpers somewhere in the lane, then falls silent. There is one thing you have never told your neighbors."
+ },
+ {
+  "id": "667e5587",
+  "text": "Look at your device, and see what you really are. Guard it well, for in this village secrets get people buried."
+ },
+ {
+  "id": "369bc9f",
+  "text": "Everyone, keep your eyes closed. A warm wind blows where no wind should be."
+ },
+ {
+  "id": "137bb10c",
+  "text": "Cupid, awaken, and bind two hearts that may not thank you for it."
+ },
+ {
+  "id": "9e1b35df",
+  "text": "The moon climbs over the pines, swollen and yellow. One by one the cottage windows go black."
+ },
+ {
+  "id": "4dd34f30",
+  "text": "Rain begins to fall on the thatch, soft as footsteps. No one in Moonhollow dares to look outside."
+ },
+ {
+  "id": "f6bf0274",
+  "text": "Everyone, close your eyes. In the old churchyard, something sheds its human skin and stretches in the dark."
+ },
+ {
+  "id": "a94f1c46",
+  "text": "Everyone, close your eyes. Down by the river, a man falls to his knees, and a beast gets up."
+ },
+ {
+  "id": "16876e0b",
+  "text": "Werewolves, awaken. The village sleeps, and its doors are thin. Choose the one you will tear from their bed."
+ },
+ {
+  "id": "a35e73e1",
+  "text": "The last growl dies away behind the mill. Clairvoyant, awaken, and light your single candle."
+ },
+ {
+  "id": "68abab22",
+  "text": "The cards turn over by themselves upon the table. Point to the one you suspect, and the next card will not lie."
+ },
+ {
+  "id": "2b18e0e0",
+  "text": "Shapes rise in the black water of your bowl. Point to one of your neighbors, and see what lives beneath the skin."
+ },
+ {
+  "id": "222a78fb",
+  "text": "The candles burn low and the spirits fall silent. Guardian Angel, awaken, and descend through the chimney smoke."
+ },
+ {
+  "id": "935d7b39",
+  "text": "Every sleeper is a flickering flame, and the wind is rising. Choose the one you will not let go out."
+ },
+ {
+  "id": "69ccedc3",
+  "text": "The miller finds the first drop of blood on the well. The trail leads to a garden gate, and what lies behind it no longer has a face."
+ },
+ {
+  "id": "eaf8b9da",
+  "text": "The baker’s oven is cold this morning. He followed the smell to the stables, and there he found one of you, scattered among the hay."
+ },
+ {
+  "id": "d24dce1a",
+  "text": "Cover the body, and count yourselves again. One of these mourners did this with their own teeth."
+ },
+ {
+  "id": "9de18776",
+  "text": "The church bell rings for morning, and for once it does not ring for the dead."
+ },
+ {
+  "id": "8ab8ccab",
+  "text": "A tuft of grey fur hangs on a broken fence, and the blood beneath it is not human."
+ },
+ {
+  "id": "7e415ea",
+  "text": "Someone was watched over last night."
+ },
+ {
+  "id": "1ae91057",
+  "text": "The well water has turned the color of rust, and the bucket came up with teeth marks."
+ },
+ {
+  "id": "b4e22dbe",
+  "text": "Every dog in the village has run away, all on the same night."
+ },
+ {
+  "id": "a36990e4",
+  "text": "A scarecrow has moved closer to the houses, and no one will say they moved it."
+ },
+ {
+  "id": "9b95eb85",
+  "text": "The market stalls stand empty, and no one meets another’s gaze. Every door in the village has a fresh iron bolt."
+ },
+ {
+  "id": "e14962e5",
+  "text": "Speak now, and speak plainly. In Moonhollow the guilty have always had the kindest smiles."
+ },
+ {
+  "id": "dada6221",
+  "text": "Ask who was awake. Ask who was washing their hands before sunrise. Then decide who you believe."
+ },
+ {
+  "id": "89d521ec",
+  "text": "The hangman has not worked in years, yet his hands remember the knot. The whole village has come to watch."
+ },
+ {
+  "id": "7eb9c54b",
+  "text": "The condemned climbs the ladder without a word. The drum stops, the ladder falls, and the rope draws straight."
+ },
+ {
+  "id": "ee5f1d6c",
+  "text": "The crows are already waiting. Whatever they were in life, the village has made its choice."
+ },
+ {
+  "id": "1d1d1563",
+  "text": "Hands point in every direction, and old grudges speak louder than reason."
+ },
+ {
+  "id": "8f0ae93f",
+  "text": "The hangman coils his rope and walks away."
+ },
+ {
+  "id": "791f3933",
+  "text": "The gallows stands empty tonight. Something among you is very pleased about it."
+ },
+ {
+  "id": "5a8f2a78",
+  "text": "The smoke from the chimneys lies flat, and the birds have stopped singing."
+ },
+ {
+  "id": "82374ffe",
+  "text": "Evening takes the village by the throat."
+ },
+ {
+  "id": "7187dc79",
+  "text": "Go home by the short road, and do not answer if something calls your name."
+ },
+ {
+  "id": "d7a2ff61",
+  "text": "The howling has stopped, and it will not return. Moonhollow buries its dead beneath the pines, and rings the bell for the living. The villagers win!"
+ },
+ {
+  "id": "ed0b03bf",
+  "text": "There is no one left to ring the bell. Only red eyes move between the cottages now, and the pines keep the secret. The werewolves win!"
+ },
+ {
+  "id": "28a8f026",
+  "text": "The Salty Siren has no captain now, only a locked cabin and a stain beneath the door."
+ },
+ {
+  "id": "ec70f291",
+  "text": "The compass has pointed at nothing for nine days."
+ },
+ {
+  "id": "be81f03b",
+  "text": "A stranger’s coat hangs in the galley, still wet, and it is far too large for any man here."
+ },
+ {
+  "id": "7dddcd6b",
+  "text": "Muster on deck, and trust your eyes."
+ },
+ {
+  "id": "f53f3208",
+  "text": "The ship’s book holds one name that nobody remembers writing. Come up on deck, and look hard at each other."
+ },
+ {
+  "id": "8f4328c2",
+  "text": "Water drips somewhere below, slow as a heartbeat. You have kept something hidden since the day you came aboard."
+ },
+ {
+  "id": "e493e80a",
+  "text": "Look at your device, and read your true name in the ship’s log. Let no one see your face when you do."
+ },
+ {
+  "id": "77b8b727",
+  "text": "Everyone, keep your eyes closed. Cupid, awaken. Two hearts aboard this ship are about to be tied with the same rope. Choose them."
+ },
+ {
+  "id": "6683656a",
+  "text": "Everyone, open your eyes. Look at your device, and do not let your face betray you."
+ },
+ {
+  "id": "5c89f694",
+  "text": "Lovers, your phones will show whose heart is tied to yours. Cut one rope, and both of you go under."
+ },
+ {
+  "id": "ac1de821",
+  "text": "The tide turns black beneath a starless sky. Somewhere aft, a rope begins to swing though the sea is calm."
+ },
+ {
+  "id": "ee410cf8",
+  "text": "The watch is changed, and the new watch does not speak. Salt crusts the rails like old bone."
+ },
+ {
+  "id": "702b4e8e",
+  "text": "Lightning crawls without thunder along the horizon. The ship rolls, and every hammock rolls with it."
+ },
+ {
+  "id": "d659547",
+  "text": "Everyone, close your eyes. Up in the crow’s nest, a lookout grips the rail, and his fingernails sink into the wood."
+ },
+ {
+  "id": "3c040e64",
+  "text": "Everyone, close your eyes. Behind the rum barrels, a sailor claws at his own ribs until something else climbs out."
+ },
+ {
+  "id": "355e6978",
+  "text": "Everyone, close your eyes. In the bilge, among the rats, a pair of hands becomes a pair of paws."
+ },
+ {
+  "id": "4bf1f238",
+  "text": "Werewolves, awaken. There is nowhere to swim and no one to hear. Choose your meat for the night."
+ },
+ {
+  "id": "5b81ec61",
+  "text": "The hold falls quiet, except for the sound of something licking its teeth."
+ },
+ {
+  "id": "cbe72401",
+  "text": "Wet footsteps cross the deck above and fade toward the bow. Nobody follows them."
+ },
+ {
+  "id": "baa47b0d",
+  "text": "Clairvoyant, awaken. A drowned man’s lantern swings before your eyes, and its light falls on one face after another."
+ },
+ {
+  "id": "3e24f931",
+  "text": "Point to the one you doubt, and the tide will drag their secret up."
+ },
+ {
+  "id": "2fb4384",
+  "text": "The sea spirits sink back into the deep. Guardian Angel, awaken, and settle on the highest mast."
+ },
+ {
+  "id": "17081472",
+  "text": "Below you the hammocks sway like cradles, and death is counting them."
+ },
+ {
+  "id": "47284635",
+  "text": "Choose the hammock you will stand beside until the dark is over."
+ },
+ {
+  "id": "27b65815",
+  "text": "Choose one sailor, and fold your wings around them until sunrise."
+ },
+ {
+  "id": "5eb4c0e6",
+  "text": "The nets are heavy when they are hauled in at dawn. There are no fish in them, only what is left of a shipmate."
+ },
+ {
+  "id": "8d7c182c",
+  "text": "The helm is turning by itself this morning. The hand that held it is still there, but the rest has been dragged away."
+ },
+ {
+  "id": "3bd0a934",
+  "text": "Stitch the sailcloth shut, and say the words quickly. The killer is standing among the mourners."
+ },
+ {
+  "id": "9cf66f24",
+  "text": "A sailor looks once at their beloved, lays a hand on their own chest, and simply stops."
+ },
+ {
+  "id": "41fd86b2",
+  "text": "No surgeon could have mended it."
+ },
+ {
+  "id": "42f8ed14",
+  "text": "Two hearts were lashed together, and one has gone down. The other follows before the wave has passed."
+ },
+ {
+  "id": "c4c7e691",
+  "text": "The cook beats his pot for breakfast, and to his own surprise, every bowl is claimed."
+ },
+ {
+  "id": "14534472",
+  "text": "A broken claw is buried deep in the mainmast, as though something was struck down in the middle of a leap."
+ },
+ {
+  "id": "c0a3c330",
+  "text": "Every mirror aboard has been smashed, and nobody will say who was afraid to look."
+ },
+ {
+  "id": "38aaafc6",
+  "text": "A message in a bottle bumps against the hull. The paper inside says only, do not let it ashore."
+ },
+ {
+  "id": "bfc481f6",
+  "text": "The ship’s rats have begun leaving by the anchor rope, straight into the open sea."
+ },
+ {
+  "id": "3df95553",
+  "text": "No one has touched the rum today, and that frightens the old hands most of all."
+ },
+ {
+  "id": "7d5ede80",
+  "text": "Knives are worn outside the belt."
+ },
+ {
+  "id": "486638ef",
+  "text": "Someone here did not sleep in their own hammock. Name them, before the fog hides the evidence."
+ },
+ {
+  "id": "4d6db129",
+  "text": "The bosun lays the plank across the rail and tests it with his boot. It holds."
+ },
+ {
+  "id": "a32f9598",
+  "text": "The sea demands an answer, and so does the crew. Cast your vote, and send one soul over the side."
+ },
+ {
+  "id": "5f008d87",
+  "text": "Drop your marker in the hat, and drop it honestly. Vote for the sailor you want off this ship."
+ },
+ {
+  "id": "b2c6937e",
+  "text": "The accused spits at the rail and walks out alone. Three steps, then four, and then there is only water."
+ },
+ {
+  "id": "2e48c44e",
+  "text": "The gulls circle once and lose interest. Nobody aboard feels any safer."
+ },
+ {
+  "id": "8f46085",
+  "text": "Half the crew blames the other half, and the plank stays dry. A fist lands, a tooth flies, and nothing is settled."
+ },
+ {
+  "id": "8081b59f",
+  "text": "Beneath the deck, something scratches out a slow and patient laugh."
+ },
+ {
+  "id": "92c656de",
+  "text": "The last red light slides off the sails, and the cold comes up from below."
+ },
+ {
+  "id": "587a366b",
+  "text": "No one offers to take the first watch."
+ },
+ {
+  "id": "92a729fc",
+  "text": "Sleep lightly, sailors. The dark has sharper teeth than any shark."
+ },
+ {
+  "id": "ae6abf18",
+  "text": "Lash your door shut, and pray the knots hold until the morning bell."
+ },
+ {
+  "id": "28499ee9",
+  "text": "The crew throws the last of the fur into the sea and scrubs the deck until noon."
+ },
+ {
+  "id": "559f5abf",
+  "text": "For the first time in weeks, somebody sings. The villagers win!"
+ },
+ {
+  "id": "1aae6797",
+  "text": "The last beast goes over the rail with the anchor chain around its neck."
+ },
+ {
+  "id": "52c5a837",
+  "text": "The wind returns, and the Siren sails for home. The villagers win!"
+ },
+ {
+  "id": "8c93ddbc",
+  "text": "The ship drifts on with her sails full and her hammocks empty. In the next harbor, hungry sailors will ask for work. The werewolves win!"
+ },
+ {
+  "id": "95c3d12e",
+  "text": "Two lovers stand alone at the wheel, one with salt on their lips and one with blood."
+ },
+ {
+  "id": "42f2e7fc",
+  "text": "The sea is wide, and nobody is left to follow. The lovers win!"
+ },
+ {
+  "id": "47273c55",
+  "text": "Moon Base Lupus was built for forty people, and most of its doors are now sealed."
+ },
+ {
+  "id": "ce1764d4",
+  "text": "The Earth hangs above you, bright and much too far away."
+ },
+ {
+  "id": "59bb85be",
+  "text": "A sample container was opened from the inside last night. Assemble the crew, and check every face against its file."
+ },
+ {
+  "id": "4f49bdd8",
+  "text": "A warning light blinks once on your wrist, then goes dark. No one else seems to have noticed."
+ },
+ {
+  "id": "98dcf9c2",
+  "text": "Your medical file has just been unlocked. Look at your device, and read the line that the doctors tried to hide."
+ },
+ {
+  "id": "dd19ad18",
+  "text": "Your scan has come back with an anomaly. Look at your device, alone, and tell no one what it says."
+ },
+ {
+  "id": "c9c11ea6",
+  "text": "Everyone, keep your eyes closed. Cupid, awaken. Your arrow needs no gravity."
+ },
+ {
+  "id": "ab965b7f",
+  "text": "Choose two of the crew to fall for each other."
+ },
+ {
+  "id": "636bf65c",
+  "text": "Everyone, open your eyes. Check the message on your device, and keep your reaction off the record."
+ },
+ {
+  "id": "8ac45a71",
+  "text": "Lovers, your screens will show whose pulse is linked to yours. If one line goes flat, so will the other."
+ },
+ {
+  "id": "192ac363",
+  "text": "The sun drops behind the crater wall, and the temperature falls two hundred degrees."
+ },
+ {
+  "id": "90b71018",
+  "text": "The hull ticks as it shrinks."
+ },
+ {
+  "id": "e72110a3",
+  "text": "The main screens power down one by one. In the black glass, every reflection looks a little wrong."
+ },
+ {
+  "id": "6547c0ec",
+  "text": "The night alarm sounds, two soft tones and then nothing. Boots hurry down the corridor, and a lock turns."
+ },
+ {
+  "id": "5bdf318f",
+  "text": "Everyone, close your eyes. Down in the reactor hall, a technician’s shadow stands up on its own, and it has a tail."
+ },
+ {
+  "id": "80648671",
+  "text": "Everyone, close your eyes. In the quarantine ward, a heartbeat on the monitor doubles, then doubles again."
+ },
+ {
+  "id": "4ba2b497",
+  "text": "Everyone, close your eyes. Inside an empty pressure suit, something begins to grow until the seams split."
+ },
+ {
+  "id": "7a0f84b7",
+  "text": "Werewolves, awaken. The cameras are blind and the doors are yours. Choose who will not answer the next roll call."
+ },
+ {
+  "id": "7b15782",
+  "text": "The motion sensors fall still, all except one."
+ },
+ {
+  "id": "560a5749",
+  "text": "A vent cover clicks back into place. The corridor is empty again, or nearly."
+ },
+ {
+  "id": "b5b43ef1",
+  "text": "Clairvoyant, awaken. The signal from deep space has a voice tonight, and it is reading out the names of the crew."
+ },
+ {
+  "id": "bf59ffa3",
+  "text": "Point to a name on the crew list, and wait for the light beside it to change."
+ },
+ {
+  "id": "81c7391e",
+  "text": "Point to one of them, and the signal will tell you what the blood tests missed."
+ },
+ {
+  "id": "ef4070bd",
+  "text": "The voice breaks up into static. Guardian Angel, awaken, and pass through the bulkheads like moonlight."
+ },
+ {
+  "id": "c10b302f",
+  "text": "The night shift is empty but for you. Choose one crew member, and stand between them and the door."
+ },
+ {
+  "id": "fc2aaaa6",
+  "text": "Every bunk shows a small green light, and one is about to turn red. Choose whose light you will keep burning."
+ },
+ {
+  "id": "837271e0",
+  "text": "The water from the showers runs red this morning. The engineers follow the pipe, and find one of your own folded inside the tank."
+ },
+ {
+  "id": "cc59610e",
+  "text": "One bunk does not answer the wake-up call, and there is blood on the ceiling above it."
+ },
+ {
+  "id": "54ec4eee",
+  "text": "The door log shows it was opened at three, by hand."
+ },
+ {
+  "id": "5da36bcb",
+  "text": "Seal the body in the cold store, and check your own hands. The infection wears a uniform here."
+ },
+ {
+  "id": "572ae2c4",
+  "text": "Two heart monitors were beating in time. One has stopped, and with no fault in the wiring, the other stops too."
+ },
+ {
+  "id": "fd383345",
+  "text": "They kneel beside the one they loved, and their own pulse slows to nothing."
+ },
+ {
+  "id": "3fff0335",
+  "text": "No alarm sounds for grief."
+ },
+ {
+  "id": "2386ebcc",
+  "text": "The wake-up tone plays through the corridors, and one after another, every voice on the crew answers it."
+ },
+ {
+  "id": "35bf5e74",
+  "text": "A steel door has been bent inward, and the claws that bent it were stopped an arm’s length from a bunk."
+ },
+ {
+  "id": "e075f803",
+  "text": "The life signs are all present, every one. Something left in a hurry through the vents, and it left bleeding."
+ },
+ {
+  "id": "9ca30d94",
+  "text": "The chess computer has started playing against someone, and nobody admits to making the moves."
+ },
+ {
+  "id": "634c410c",
+  "text": "A single handprint has appeared on the outside of the dome, and it has claws."
+ },
+ {
+  "id": "ca010dbb",
+  "text": "The greenhouse plants have all turned to face the sleeping quarters."
+ },
+ {
+  "id": "e7e63872",
+  "text": "Someone has wiped the security footage, and wiped it well. The crew stand around the blank screens, not quite touching."
+ },
+ {
+  "id": "421d19ce",
+  "text": "Compare your stories, and check them against the clock. Someone’s night has an hour missing."
+ },
+ {
+  "id": "4e012594",
+  "text": "Oxygen is limited, and so is patience. Say who you suspect, and say why."
+ },
+ {
+  "id": "ca2ced9d",
+  "text": "The computer asks for a name, and the cursor blinks. It will open the outer door for anyone you choose."
+ },
+ {
+  "id": "3df97892",
+  "text": "One vote each, logged and final. Choose the crew member you believe is no longer human."
+ },
+ {
+  "id": "4396d7e5",
+  "text": "Enter your vote, and stand clear of the inner door. The crew will act on the result at once."
+ },
+ {
+  "id": "fa2387d5",
+  "text": "The accused puts a palm against the inner glass. Someone pulls the lever, and the palm is gone."
+ },
+ {
+  "id": "2ed56a1d",
+  "text": "The pressure gauge settles back to normal. On the monitor, a small shape goes on turning against the stars."
+ },
+ {
+  "id": "d6b0310a",
+  "text": "The count comes back split, and the computer refuses the command. Someone throws a wrench at the screen."
+ },
+ {
+  "id": "47adb6aa",
+  "text": "The vote is void. Whatever hides inside these walls has bought itself another night."
+ },
+ {
+  "id": "5b011abf",
+  "text": "The airlock stays sealed. Something that should not be breathing breathes a sigh of relief."
+ },
+ {
+  "id": "8e69af83",
+  "text": "The cleaning robots return to their docks, and one of them is late. The corridors empty faster than they did yesterday."
+ },
+ {
+  "id": "c54468ce",
+  "text": "The Earth sets behind the antenna mast, and the last blue light leaves the windows."
+ },
+ {
+  "id": "bc68a6ca",
+  "text": "The heaters begin to fail."
+ },
+ {
+  "id": "f7d50191",
+  "text": "Stay in pairs if you can, and count your partner’s fingers before you turn out the light."
+ },
+ {
+  "id": "226fc6bd",
+  "text": "Check your locks twice, crew. Whatever is out there already knows the code."
+ },
+ {
+  "id": "266bb6a9",
+  "text": "The scanners sweep every deck and find nothing but human hearts. Someone laughs, then everyone does, and the lights come up. The villagers win!"
+ },
+ {
+  "id": "d1d80204",
+  "text": "Every seat in the command hall is empty, and every chair has been scratched to ribbons."
+ },
+ {
+  "id": "71bec5b3",
+  "text": "The pack has learned to use the radio. The werewolves win!"
+ },
+ {
+  "id": "daa6c1c5",
+  "text": "The beacon still transmits, calm and friendly, asking for a rescue crew."
+ },
+ {
+  "id": "28f35d59",
+  "text": "Something sits beside the microphone, waiting. The werewolves win!"
+ },
+ {
+  "id": "920abe48",
+  "text": "One escape pod leaves the silent base with two aboard, hand in hand, and only one of them entirely human. The lovers win!"
+ },
+ {
+  "id": "e67d0129",
+  "text": "The cable car stopped at noon, halfway up the mountain, and no one is coming to start it."
+ },
+ {
+  "id": "cfa53fc7",
+  "text": "Chateau Frostbite has all of you now."
+ },
+ {
+  "id": "7e040d54",
+  "text": "A set of footprints leads up to the lodge, and halfway along they stop being human."
+ },
+ {
+  "id": "88d7441d",
+  "text": "Find a chair by the hearth, and choose your neighbors with care."
+ },
+ {
+  "id": "910b2e08",
+  "text": "The guest book has one signature more than there are coats on the rack."
+ },
+ {
+  "id": "2e149b",
+  "text": "Come in from the cold, and study your companions."
+ },
+ {
+  "id": "37cf02f3",
+  "text": "Steam curls from your cup, and your reflection in it does not quite match your face."
+ },
+ {
+  "id": "f15878ff",
+  "text": "Look at your device, and learn what the snow has been hiding. Breathe no word of it, for sound carries in these halls."
+ },
+ {
+  "id": "4a77157e",
+  "text": "There is a note beneath your pillow in your own handwriting. Look at your device, and read what you wrote."
+ },
+ {
+  "id": "3256a4e3",
+  "text": "Everyone, keep your eyes closed. Cupid, awaken. Two guests have been stealing glances across the fire. Choose which two."
+ },
+ {
+  "id": "f8bdd93b",
+  "text": "Everyone, open your eyes. Read the note on your device, and give nothing away."
+ },
+ {
+  "id": "428370b8",
+  "text": "Lovers, your phones will show who keeps you warm. If one of you goes cold, the other will freeze beside them."
+ },
+ {
+  "id": "725dba8a",
+  "text": "The generator coughs twice and dies. Candles are lit, and the shadows they throw have too many legs."
+ },
+ {
+  "id": "5edf2313",
+  "text": "Snow piles against the windows until the lodge is blind. Upstairs, a floorboard creaks beneath a heavy step."
+ },
+ {
+  "id": "7b2643de",
+  "text": "The last log collapses in the grate with a sigh. One by one the guests say goodnight, and none of them mean it."
+ },
+ {
+  "id": "bf7741e6",
+  "text": "Everyone, close your eyes. Beneath a frozen balcony, a guest howls at the pain, and then simply howls."
+ },
+ {
+  "id": "2e758583",
+  "text": "Everyone, close your eyes. In the sauna, through the steam, a guest drops to all fours and does not get up again."
+ },
+ {
+  "id": "a4c22073",
+  "text": "Everyone, close your eyes. Among the ski jackets on the wall, one of them begins to breathe."
+ },
+ {
+  "id": "2ea6456",
+  "text": "Werewolves, awaken. The snow will cover any sound and any stain. Choose the guest you will visit tonight."
+ },
+ {
+  "id": "b75035d2",
+  "text": "Paw prints fill slowly with fresh snow outside the kitchen door. Clairvoyant, awaken."
+ },
+ {
+  "id": "9b12b98c",
+  "text": "A door clicks shut at the end of the east wing. Clairvoyant, awaken, and breathe upon the glass."
+ },
+ {
+  "id": "34373fb3",
+  "text": "The tarot cards on the table are cold as ice, and one of them is facing up."
+ },
+ {
+  "id": "ae107a",
+  "text": "Point to one of the sleepers upstairs, and the card will turn itself over."
+ },
+ {
+  "id": "db34a155",
+  "text": "Point to the guest who troubles you, and the frost will spell out the answer."
+ },
+ {
+  "id": "9c71fcdf",
+  "text": "The cold whisper dies in the chimney. Guardian Angel, awaken, and step out of the painting on the landing."
+ },
+ {
+  "id": "bce5caf9",
+  "text": "The frost melts from the window, and its pictures run like tears. Guardian Angel, awaken, and walk the halls without a footprint."
+ },
+ {
+  "id": "fddc974e",
+  "text": "A single candle must last until sunrise. Choose the guest you will light it for."
+ },
+ {
+  "id": "b8cd5b48",
+  "text": "One of these doors will be tried before morning. Choose the guest whose door you will hold shut."
+ },
+ {
+  "id": "485ecc32",
+  "text": "The breakfast gong is rung, and one chair stays empty. They find the missing guest in the ski room, hung neatly among the jackets."
+ },
+ {
+  "id": "498c8457",
+  "text": "The bath on the second floor has overflowed, and it is running down the stairs in pink."
+ },
+ {
+  "id": "3b9b8fe8",
+  "text": "One of the guests is still in it, mostly."
+ },
+ {
+  "id": "7fd1905b",
+  "text": "Draw a sheet over it and lock the door. The one who did this will be pouring the coffee."
+ },
+ {
+  "id": "5121e262",
+  "text": "A guest reaches for a hand that has already gone cold, and the chill runs all the way to their own heart."
+ },
+ {
+  "id": "a0279118",
+  "text": "The second heart breaks with a sound like ice giving way on a lake. No one could have reached them in time."
+ },
+ {
+  "id": "2368988a",
+  "text": "The shutters are thrown open on a white and silent morning, and every guest comes down to breakfast."
+ },
+ {
+  "id": "c08ae0a8",
+  "text": "The cook counts the plates, and counts the guests, and this time the numbers agree."
+ },
+ {
+  "id": "206de91f",
+  "text": "The cellar door has been clawed almost through, and the bolt is still warm to the touch."
+ },
+ {
+  "id": "59a023a5",
+  "text": "Everyone is alive, and nobody can explain it."
+ },
+ {
+  "id": "8a4aae6c",
+  "text": "There is a wolf-shaped hole in the snow below a balcony, as though something had been thrown from it."
+ },
+ {
+  "id": "6747ce47",
+  "text": "The portraits on the staircase have all been turned to face the wall."
+ },
+ {
+  "id": "7a74173a",
+  "text": "A snowman has appeared on the terrace, wearing a scarf that nobody will claim."
+ },
+ {
+  "id": "77335ce5",
+  "text": "The piano in the music room plays one low note, over and over, with the lid closed."
+ },
+ {
+  "id": "31d37c23",
+  "text": "The guests have stopped sharing the armchairs, and nobody drinks from a cup they did not pour themselves."
+ },
+ {
+  "id": "228838c5",
+  "text": "Someone’s boots were wet this morning, and it had not snowed indoors. Ask whose they were."
+ },
+ {
+  "id": "9ef7ae3d",
+  "text": "The dinner bell is rung, though nobody has any appetite. It is time to settle the bill."
+ },
+ {
+  "id": "1767f72b",
+  "text": "The heavy front door is unbolted, and the storm leans in to listen. There is room outside for one."
+ },
+ {
+  "id": "7ba0f011",
+  "text": "Write the name in the frost, and stand by it. Vote for the guest you would put out in the snow."
+ },
+ {
+  "id": "7d055b60",
+  "text": "One guest checks out tonight, whether they have packed or not. Cast your vote."
+ },
+ {
+  "id": "c8f76bca",
+  "text": "They are given a lantern and no coat. The light goes bobbing down the slope, smaller and smaller, and then it goes out."
+ },
+ {
+  "id": "158d987f",
+  "text": "The door is bolted again. The guests warm their hands, and nobody will say the name aloud."
+ },
+ {
+  "id": "4a4a2e49",
+  "text": "Everyone has a theory, and no two of them fit. The argument burns out long before the fire does."
+ },
+ {
+  "id": "8098a610",
+  "text": "The storm will have to go hungry today. So will something else, and it does not look worried."
+ },
+ {
+  "id": "31686200",
+  "text": "The door stays bolted, with the killer on the warm side of it."
+ },
+ {
+  "id": "55f48478",
+  "text": "The peaks turn blue, then grey, then vanish altogether. Somewhere below the terrace, the snow begins to squeak."
+ },
+ {
+  "id": "1143e756",
+  "text": "Take a candle up with you, and do not let it out of your sight."
+ },
+ {
+  "id": "53919e52",
+  "text": "Put a chair beneath the door handle, and pray it is still there at sunrise."
+ },
+ {
+  "id": "44ed344b",
+  "text": "The rescue party finds the front door open and coffee on the stove. The guests who are left walk out into the sunlight without looking back. The villagers win!"
+ },
+ {
+  "id": "20eaab76",
+  "text": "The last beast shrinks back into a guest, small and still upon the rug."
+ },
+ {
+  "id": "e391ade0",
+  "text": "The telephone rings, and someone remembers how to answer. The villagers win!"
+ },
+ {
+  "id": "9a9d8192",
+  "text": "Nobody is left to feed the fire, and nobody left in the lodge can feel the cold."
+ },
+ {
+  "id": "7ad53849",
+  "text": "They run together down the white slope beneath the moon. The werewolves win!"
+ },
+ {
+  "id": "7f36e621",
+  "text": "The chimney of Chateau Frostbite smokes again, and the beds are freshly made."
+ },
+ {
+  "id": "7ac166ab",
+  "text": "New guests are expected on Friday. The werewolves win!"
+ },
+ {
+  "id": "d5c6bcb6",
+  "text": "Two lovers dance alone in the great hall, to no music at all. One of them casts the shadow of a wolf. The lovers win!"
+ }
+]
