@@ -15,7 +15,7 @@ Site: `https://amarillosuave.github.io/werewolf/`
 7. The host can remove a player who has left, from the list of names.
 8. The host can tap **End game** at any point to stop, reveal every role and start again.
 
-Four stories: a cursed village, a haunted ship, a moon base and a snowed-in lodge. Roles: Werewolf, Clairvoyant, Guardian Angel, Villager and, with 5 or more players, an optional Cupid. No accounts are needed.
+Four stories: a cursed village, a haunted ship, a moon base and a snowed-in lodge. Moonhollow also has **Creature Cabaret**, a campy retelling in rhyme. Roles: Werewolf, Clairvoyant, Guardian Angel, Villager and, with 5 or more players, an optional Cupid. No accounts are needed.
 
 Phones connect directly to the host's phone. The free public PeerJS service introduces them. Some mobile networks block direct connections, so the same Wi-Fi works best.
 
@@ -31,6 +31,7 @@ If you change the story text in `index.html`, the matching lines need new entrie
 | --- | --- |
 | `index.html` | The whole game |
 | `sounds/` | Distant wolf howls, played every 2 minutes while ambience is on (made for this game) |
+| `sounds/waltz.mp3` | Organ waltz for Creature Cabaret (made for this game) |
 | `images/` | Backgrounds: `home.jpg` for the home page and Moonhollow, `salty-siren.jpg`, `moon-base.jpg` (ESA/Foster + Partners) and `chateau-frostbite.jpg` for the other stories |
 | `fonts/` | Pirata One, SIL Open Font License |
 | `story.js` | The narration, in mix-and-match parts for each location |

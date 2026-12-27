@@ -877,6 +877,215 @@ const TALES={
     "A red light blooms inside the lodge, and then there is smoke, and then there is one coat too many on the rack."
    ]
   ]
+ },
+ "camp": {
+  "welcome": [
+   [
+    "Good evening, fiends and party guests, and welcome to the hollow, where every road goes one way in, and no one’s left to follow!",
+    "Come in, come in, and mind the bats, we’ve swept the cobwebs neatly, and tuned the organ up so loud it rots the teeth completely!",
+    "Oh, Moonhollow, you gloomy dish, with fog around your ankles, tonight we dance, tonight we dine, and some of you are candles!"
+   ],
+   [
+    "For one of you wears borrowed skin and has a taste for tailors, so grab a chair, and guard your throat, and never trust the wailers!",
+    "The guest list has a hairy name, it’s signed in something sticky, so shake the hand of everyone, but count your fingers quickly!"
+   ]
+  ],
+  "reveal": [
+   [
+    "The curtain twitches, thunder claps, the chandelier is swinging, and deep inside your wicked heart a tiny bell is ringing!",
+    "A crooked mirror on the wall has winked at you, my treasure, it knows the part you play tonight, for business or for pleasure!"
+   ],
+   [
+    "Now peek upon your little screen and learn your role, my sweeting, but hush, for those who blab their part go quickly off to eating!",
+    "Look down upon your glowing glass, and see what you’ve been hiding, then wear a face as smooth as wax, while others are deciding!"
+   ]
+  ],
+  "cupid": [
+   [
+    "Keep every eyelid tightly shut, there’s romance in the rafters, so Cupid, wake, and pick a pair for tears and ever-afters!",
+    "Stay sleeping, all, but one of you has arrows dipped in glitter, so Cupid, wake, and choose two hearts to turn from sweet to bitter!"
+   ]
+  ],
+  "open": [
+   [
+    "Now everyone, open up your eyes, and give your phone a glimpse, dears, and keep your face as blank as chalk, for we have watchful imps here!"
+   ]
+  ],
+  "lovers": [
+   [
+    "If you’re in love, your screen will say whose hand you should be holding, but if one lover’s light goes out, the other’s soon is folding!"
+   ]
+  ],
+  "wolves": [
+   [
+    "The moon’s a mirror ball tonight, it spins above the steeple, and something with a groovy growl is hungry for some people!",
+    "The bats are out in bow ties, dears, the owls have got the rhythm, the graves have opened up a bar, and brought the bodies with them!",
+    "The clock has struck, the band’s warmed up, the fog machine is steaming, and half the town is tucked in bed, and will not finish dreaming!",
+    "The candles gutter, one by one, the organ hits the low note, and someone in a velvet cape is clearing out his old throat!"
+   ],
+   [
+    "So everyone, close your eyes, my lambs, and do not peek or giggle, for fur is bursting out of flares, and tails begin to wiggle!",
+    "So everyone, close your eyes up tight, and listen to the crunching, a gentleman has lost his shoes, and found a taste for lunching!",
+    "So everyone, close your eyes, my sweets, the change is quite dramatic, there’s howling in the powder room, and scratching in the attic!"
+   ],
+   [
+    "Now werewolves, wake, and strut your stuff, the dance floor’s yours for prowling, so point at who you’d like to eat, and kindly do no howling!",
+    "Now werewolves, wake, and lick your lips, the buffet’s warm and snoring, so choose a dish, and make it quick, for leftovers are boring!"
+   ]
+  ],
+  "seer": [
+   [
+    "The pack has boogied off to bed with gravy on their whiskers, so wake up now, Clairvoyant dear, and listen to the whispers!",
+    "The growling fades, the beads all clack, the crystal ball is humming, so wake up now, Clairvoyant dear, a vision must be coming!"
+   ],
+   [
+    "Point out the one who makes you itch, whose alibi is thinning, and I shall tell you what’s behind that very toothy grinning!",
+    "Now point to one suspicious soul, and peer beneath their collar, I’ll tell you if it’s skin or fur, and never charge a dollar!"
+   ]
+  ],
+  "doc": [
+   [
+    "The crystal cools, the ghosts sit down, they’ve had enough of chatter, so wake up, Guardian Angel, wake, before the plates all clatter!",
+    "The vision pops just like champagne, and puddles by the wicket, so wake up, Guardian Angel, wake, there’s something in the thicket!"
+   ],
+   [
+    "Now choose the one to tuck in tight beneath your feathered jacket, and any beast who tries that door will make an awful racket!",
+    "So spread your sequined wings, my dove, and pick a soul for saving, for something with a fork and knife is just outside, and waving!"
+   ]
+  ],
+  "alch": [
+   [
+    "The feathers settle, halos dim, a cork goes pop down yonder, so Alchemist, awake, my fiend, you’ve bubbling brews to ponder!",
+    "The angel’s left a trail of glitz, the cellar lamps are glowing, so Alchemist, awake, my fiend, and get those potions flowing!"
+   ],
+   [
+    "One bottle brings the dead back up, and one puts down the living, so check your screen, and choose with care, and then decide who’s giving!",
+    "There’s one to cure and one to kill, they’re both the shade of cherries, so check your screen, and mind the skulls, and mind the poison berries!"
+   ]
+  ],
+  "dead": [
+   [
+    "Good morning, all, or is it, dears? One guest has lost the beat now, they found a shoe beside the well, still tapping, with no feet now!",
+    "The rooster crowed, then thought again, and hid behind the stable, for someone’s lying, neatly carved, upon the breakfast table!",
+    "A scream, a crash, a puff of dust, the maid has dropped the kippers, for all that’s left of one of you is half a pair of slippers!",
+    "They followed red and shiny prints that waltzed across the churchyard, and found a guest who won’t get up, though everyone has searched hard!"
+   ],
+   [
+    "The beast is here, it’s licked the plate, and never touched the salad, so weep a bit, then look around, for someone’s far from pallid!",
+    "So raise a glass to absent friends, and sniff your neighbor’s breath, dears, for one of you smells minty fresh, with just a hint of death, dears!",
+    "And one among this weeping crowd is picking at their molars, with fur behind their dainty ears, still done up in the rollers!"
+   ]
+  ],
+  "poison": [
+   [
+    "And who’s this, stiff behind the bar, with lips a shade of violet? The bubbly had a special fizz, and somebody did style it!",
+    "And here’s one more without a scratch, just frozen in mid-shimmy, whoever mixed that final drink had poison to the brim, see!"
+   ]
+  ],
+  "heart": [
+   [
+    "But love’s a cruel dancing tune, and when one partner’s missing, the other’s heart just skips a beat, and stops for want of kissing!",
+    "And someone clutched a withered rose, and gave one last sad twirl, dears, then hit the floor, quite dead of grief, in satin and in pearls, dears!"
+   ]
+  ],
+  "spared": [
+   [
+    "Good morning, all, and count your heads, and count them all twice over, for no one’s dead, though one or two woke face down in the clover!",
+    "The sun comes up, the band packs up, the undertaker’s sulking, for every guest is on their feet, though one or two are skulking!"
+   ],
+   [
+    "The wolf went home without a bite, his dinner was protected, and oh, he’s in a filthy mood, just as we all expected!",
+    "There’s fur upon the garden gate, and claw marks on the shutter, but someone sent the beast away with half a pound of butter!"
+   ]
+  ],
+  "beats": [
+   [
+    "The skeletons have joined a band, they rattle in the basement!",
+    "The portrait in the hall has blinked, and asked for a replacement!",
+    "The coffin maker’s having sales, he’s offering two for one, dears!",
+    "The suits of armor did the twist, and creaked until the sun, dears!",
+    "A ghost has filed a noise complaint, against the other ghosts here!",
+    "The scarecrow’s asked them all to dance, and stuffed his shirt with toast here!"
+   ]
+  ],
+  "day": [
+   [
+    "So gather in the village square, in sunglasses and sorrow, and find the fiend among you now, or lose a friend tomorrow!",
+    "Now stand around and point and shout, it’s what you’re all so good at, and ask who has the shiny teeth, and what they’ve lately chewed at!"
+   ],
+   [
+    "Who left the party after one, and who came back so early? And whose fine hair, so straight last night, is looking rather curly?",
+    "Ask everyone just where they were, and watch their shifty glances, a wolf can wear a lovely suit, but always hates slow dances!"
+   ]
+  ],
+  "vote": [
+   [
+    "The rope is up, the drums roll on, the spotlight’s getting warmer, and one of you must take the stage, and be our last performer!",
+    "The hangman’s in his Sunday best, with ruffles at the collar, he’s polished up the trapdoor hinge, so nobody can holler!"
+   ],
+   [
+    "So cast your vote, you gorgeous mob, and choose with style and vigor, for someone here is due to swing, and cut a dashing figure!",
+    "So cast your vote, and make it count, no wobbles and no waiting, the crowd has paid to see a show, and hates procrastinating!"
+   ]
+  ],
+  "hang": [
+   [
+    "They took a bow, they blew a kiss, the trapdoor gave a clatter, and down they went in platform shoes, so now it doesn’t matter!",
+    "The crowd went wild, the rope went tight, the boots went tap, then didn’t, and if they had some final words, I’m sorry, but we missed it!"
+   ],
+   [
+    "Now were they wolf, or were they lamb? Your little screens are showing, so gasp or cheer, my dreadful dears, but keep the party going!",
+    "The truth is out, the deed is done, there’s no encore, my beauties, so sweep the stage, and dim the lights, and go about your duties!"
+   ]
+  ],
+  "tie": [
+   [
+    "You couldn’t choose, you silly geese, you squabbled and you tangled, so no one takes the drop today, and nobody is dangled!",
+    "The votes are split, the crowd has booed, the hangman’s in a pickle, he’s missed his cue, he’s dropped his lines, you villagers are fickle!"
+   ],
+   [
+    "But something in the back row laughs, and buffs its claws so sweetly, tomorrow night it means to dine, and lick the plate completely!"
+   ]
+  ],
+  "dusk": [
+   [
+    "The sun has slipped behind the hill, and pulled the covers over, and every shadow on the street has found itself a lover!",
+    "The sky has turned a bruisy shade of plum and old mascara, it’s time for beasts to comb their hair, and dab on their tiara!"
+   ],
+   [
+    "So toddle home, and bolt the door, and wedge it with the dresser, the night has only just begun, and it’s a snappy dresser!",
+    "So run along, and say your prayers, and wear your nicest nighty, for if you’re found in bits at dawn, you’ll want to look all righty!"
+   ]
+  ],
+  "hunter": [
+   [
+    "But wait, that corpse has one good trick, a Hunter, so they’re saying, so Hunter, rise, and aim your bolt, the band is still here playing!",
+    "Oh ho, the stiff has moved its arm, the Hunter’s not quite through yet, so Hunter, pick a dancing partner for a deadly little duet!"
+   ]
+  ],
+  "shot": [
+   [
+    "The arrow sang, the cymbals crashed, another guest went under, they always loved an entrance, dears, and left with quite some thunder!",
+    "A twang, a yelp, a graceful spin, and someone hit the deck, dears, that’s two for one, a bargain night, with feathers in the neck, dears!"
+   ]
+  ],
+  "winV": [
+   [
+    "The final wolf has howled its last, its flares have gone all floppy, so strike the band, you lucky lot, and dance until you’re sloppy! The villagers win!",
+    "The beast is dead, the bar is free, the bats are doing splits now, so shake it till the sun comes up, you’ve saved your little wits now! The villagers win!"
+   ]
+  ],
+  "winW": [
+   [
+    "The town is theirs, the plates are clean, the wolves have joined the chorus, they’re dancing on the dinner table, singing songs all for us! The werewolves win!",
+    "So that’s the end of all of you, how tasty and how tragic, the wolves will clear the floor tonight, with hair, and teeth, and magic! The werewolves win!"
+   ]
+  ],
+  "winL": [
+   [
+    "And as the smoke rolls off the stage, two lovers sway together, one human and one covered up in fur instead of leather! The lovers win!"
+   ]
+  ]
  }
 };
-const PENDING=new Set([]);
+const PENDING=new Set(["136178f8", "1669439f", "18096240", "18f8e9da", "194574bd", "1993d1ed", "1d6f0d96", "1eacffa6", "1f28cea5", "1f3ca4f", "2242923", "24e37f18", "2aa13c51", "2aa8d97f", "2bebd1bc", "2d3f0263", "34d7bca2", "38687094", "3e15d995", "3f3228e5", "3f9596ed", "4613a91f", "47a5f0e9", "49b7308a", "4b9ba0ea", "4c860c73", "4eda2f8e", "4f8a95b0", "4fa0fc80", "56f3a0b8", "5875505f", "5a3de4d7", "5b6efc15", "5d0c4957", "5d846ce3", "5fdb52ba", "60005e11", "61304c4e", "64f5f047", "68c90d85", "7475e17a", "74c406b6", "7a14a9d5", "83ce763d", "84dfa56d", "85a4bb39", "87453221", "884448b4", "89477dc4", "8b51b852", "9021656f", "91101027", "91719804", "9b3f0f71", "9b95c378", "a3122f76", "a4f10487", "a5057945", "b1b4a109", "b86d3b6", "bc452c02", "c27e74ce", "c72d4efb", "c8696440", "cb5da059", "cdbe3a20", "ce114436", "d06cd6c4", "d1c3201c", "d3300af1", "d4117f9a", "db28d09e", "def20d65", "e3a187d0", "e4920f11", "e7c19712", "e8d5b0e0", "eb382964", "f0e6731", "f3352dd8", "f6a83330", "fb01295f", "fd4e5eef"]);

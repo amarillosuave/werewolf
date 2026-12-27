@@ -64,7 +64,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.30.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
+<p class="m c" id="ver">Game version 1.31.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
 </main>
 <dialog id="lv" aria-labelledby="lvt"><h2 id="lvt">Go to the home page?</h2><p id="lvm" style="margin:0 0 8px"></p><button class="p full" id="lvy">Go to home page</button><button class="full" id="lvn">Stay in the game</button></dialog>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
@@ -128,7 +128,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <li><b>Odd behaviour?</b> Refresh every phone so they all show the same game version.</li></ul>
 <button class="p full" data-close style="margin-top:10px">Got it</button>
 </div></dialog>
-<script src="story.js?v=5"></script>
+<script src="story.js?v=6"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,8 +215,8 @@ async function getClip(line){
 }
 let preStory='';
 async function preload(){ // only on the phone that narrates
-  const st=V&&V.story;if(!voice||!st||st===preStory)return;preStory=st;
-  const n=STORIES[st].N,q=[...new Set(['welcome','reveal','cupid','open','lovers','wolves','seer','doc','spared','dead','heart','beats','day','vote','tie','hang','dusk','winV','winW','winL','alch','poison','hunter','shot'].flatMap(k=>n[k].flatMap(options)).flatMap(chunksOf))];
+  const st=V&&V.story&&V.story+(V.camp?'+camp':'');if(!voice||!st||st===preStory)return;preStory=st;
+  const n=tale(V.story,V.camp),q=[...new Set(['welcome','reveal','cupid','open','lovers','wolves','seer','doc','spared','dead','heart','beats','day','vote','tie','hang','dusk','winV','winW','winL','alch','poison','hunter','shot'].flatMap(k=>n[k].flatMap(options)).flatMap(chunksOf))];
   const run=async()=>{while(q.length&&preStory===st)await getBytes(q.shift())};
   run();run();run();
 }
@@ -251,8 +251,16 @@ async function howl(){
 }
 function howlStart(){howlStop();howlOut=ac.createGain();howlOut.gain.value=HOWL_VOL;howlOut.connect(ac.destination);HOWLS.forEach(loadHowl);howlT=setTimeout(()=>{howl();howlI=setInterval(howl,HOWL_EVERY)},HOWL_FIRST)}
 function howlStop(){clearTimeout(howlT);clearInterval(howlI);const o=howlOut;howlOut=null;if(o){o.gain.setValueAtTime(o.gain.value,ac.currentTime);o.gain.linearRampToValueAtTime(0,ac.currentTime+1);setTimeout(()=>o.disconnect(),1200)}}
+/* Creature Cabaret adds a haunted organ waltz (made for this game) to the ambience. */
+let waltzSrc=null,waltzOn=false;
+async function waltz(){
+  const want=amb&&!!(V&&V.camp);if(want===waltzOn)return;waltzOn=want;
+  if(!want){const w=waltzSrc;waltzSrc=null;if(w){w.g.gain.setValueAtTime(w.g.gain.value,ac.currentTime);w.g.gain.linearRampToValueAtTime(0,ac.currentTime+1);w.s.stop(ac.currentTime+1.1)}return}
+  const b=await loadHowl('sounds/waltz.mp3?v=1');if(!b||!waltzOn||waltzSrc)return;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;g.gain.linearRampToValueAtTime(.05,ac.currentTime+2);s.connect(g);g.connect(ac.destination);s.start();waltzSrc={s,g};
+}
 function aml(){$('am').textContent=amb?'🌙 Ambience on':'🌙 Ambience off'}
-$('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart();howlStart()}else{ambNodes&&ambNodes.stop();howlStop()}};aml();
+$('am').onclick=()=>{amb=!amb;aml();if(amb){ambStart();howlStart()}else{ambNodes&&ambNodes.stop();howlStop()}waltz()};aml();
 function onNarr(v){if(voice){speak(v.segs||v.narr,v.phase==='lobby'?0:STAGE_PAUSE);preload()}}
 
 /* ---------- Landing ---------- */
@@ -291,6 +299,7 @@ function endSaved(code){
   open();
 }
 function landing(msg){
+  if(waltzOn){V=null;waltz()}
   const r=(new URLSearchParams(location.search).get('r')||'').toUpperCase(),mine=recent('ww-host'),last=recent('ww-last');
   const back=(mine&&mine.G?`<button class="p full" id="bh" style="margin-bottom:8px">Return to the game you’re hosting (${esc(mine.code)})</button><div id="bend" style="margin-bottom:8px"><button class="full" id="be" style="color:var(--bad)">End that game</button></div>`:'')+(last&&(!r||r===last.code)?`<button class="p full" id="bj" style="margin-bottom:8px">Rejoin room ${esc(last.code)} as ${esc(last.name)}</button>`:'');
   document.body.classList.add('home');document.body.classList.remove('scene','moon','pirate','space','ski');packChat(null);
@@ -320,6 +329,8 @@ const STORIES={
  pirate:{name:'The Salty Siren: haunted brig',blurb:'A fog-bound ship, a starving crew and a beast below decks.',N:TALES.pirate},
  space:{name:'Moon Base Lupus: lunar outpost',blurb:'A silent station, a failing signal and a creature in the vents.',N:TALES.space},
  ski:{name:'Chateau Frostbite: snowed-in lodge',blurb:'A blizzard, a buried mountain road and a killer among the guests.',N:TALES.ski}};
+/* Creature Cabaret: Moonhollow retold in campy rhyme */
+const tale=(st,camp)=>camp&&st==='moon'?TALES.camp:STORIES[st].N,taleName=(st,camp)=>STORIES[st].name+(camp&&st==='moon'?' (Creature Cabaret)':'');
 let N=TALES.moon;
 STORIES.moon.occ=[['Farmer',`You till the cold earth, and you have seen strange tracks in the furrows.`],['Baker',`You rise before dawn to knead the bread, and you hear everything across the counter.`],['Blacksmith',`Your forge burns late, and your hands know the weight of iron and silver.`],['Miller',`You work the old mill alone at night, and the dark has taught you to listen.`],['Innkeeper',`Every stranger and every rumor passes through your tavern door.`],['Butcher',`You know blood and bone better than anyone, and you know a beast’s work when you see it.`],['Priest',`The villagers confess to you, and you carry their darkest secrets.`],['Herbalist',`You gather roots in the dark woods, and you fear what grows there.`],['Carpenter',`You build the doors and the coffins, and tonight you wish for stronger locks.`],['Shepherd',`You count your flock each dusk, and the numbers keep growing smaller.`],['Tailor',`You stitch the village’s clothes, and you notice every torn sleeve and bloodstain.`],['Gravedigger',`Your spade is never idle, and the dead keep you honest company.`],['Woodcutter',`You walk the deep forest with your axe, and you do not walk it unafraid.`],['Midwife',`You have brought half the village into the world, and you know every family’s secrets.`],['Cobbler',`You mend the village’s boots, and a wolf’s muddy prints are no mystery to you.`]];
 STORIES.pirate.occ=[['Ship’s Cook',`You feed the crew from a dwindling larder, and you know who has been hungry.`],['Carpenter',`You patch the creaking hull and keep the hatches that guard the crew.`],['Sailmaker',`Your needle mends the torn canvas, and you notice every tattered thing aboard.`],['Gunner',`You tend the great guns, and you sleep with a pistol beneath your pillow.`],['Navigator',`You chart the stars through endless fog, and you are as lost as any man.`],['Boatswain',`You keep the crew in line with a whistle and a hard hand.`],['Quartermaster',`You count the rations and the rum, and you count the crew as well.`],['Cooper',`You build the barrels that hold the water, and the dark of the hold is your workplace.`],['Lookout',`You watch the black horizon from the crow’s nest, and you see more than you say.`],['Cabin Boy',`You run errands for every sailor aboard, and no one notices you listening.`],['Rigger',`You climb the ropes in all weathers, and you fear the dark more than the fall.`],['Deckhand',`You scrub the planks and haul the lines, and the stains never come clean.`],['Fiddler',`You play to lift the crew’s spirits, and you have never played a tune this dark.`],['Helmsman',`You hold the wheel through the fog, trusting a compass that no longer feels honest.`],['Stowaway',`You hid aboard in the last port, and you know every shadow of this ship.`]];
@@ -334,7 +345,7 @@ const voiced=(...stages)=>stages.every(k=>N[k].every(slot=>slot.some(recorded)))
 function tell(stage){
   let told={};try{told=JSON.parse(ls('ww-told'))||{}}catch(e){}
   const out=N[stage].map((slot,i)=>{
-    const key=(G?G.story:'moon')+'.'+stage+i,all=options(slot),heard=told[key]||[];
+    const key=(G?G.story+(N===TALES.camp?'-camp':''):'moon')+'.'+stage+i,all=options(slot),heard=told[key]||[];
     let left=all.filter(o=>!heard.includes(fnv(o)));
     if(!left.length){left=all.filter(o=>fnv(o)!==heard.at(-1));if(!left.length)left=all;heard.splice(0,heard.length,...heard.slice(-1))}
     const o=pick(left);told[key]=heard.concat(fnv(o));return o;
@@ -357,7 +368,7 @@ function leave(msg){ // stop connecting and go back to the first screen
   clearTimeout(rt);const p=peer;conn=null;peer=null;V=null;lastN=null;ss('ww-tab',null);ls('ww-last','');if(p)p.destroy();hush();landing(msg);
 }
 async function hostGame(old){
-  isHost=true;N=old?STORIES[old.G.story].N:TALES.moon;status('Setting up your room…');
+  isHost=true;N=old?tale(old.G.story,old.G.camp):TALES.moon;status('Setting up your room…');
   try{await ensurePeer()}catch(e){status(LIBFAIL);return}
   const L='ABCDEFGHJKMNPQRSTUVWXYZ';code=old?old.code:Array.from({length:4},()=>pick(L)).join('');
   if(peer)peer.destroy();
@@ -368,7 +379,7 @@ async function hostGame(old){
   let up=false;
   peer.on('open',()=>{
     clearTimeout(to);if(up)return;up=true;awake();
-    if(old){G=old.G;G.pot=G.pot||{heal:true,poison:true};botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',cupid:true,hunter:false,alch:false,plus:false,openVotes:true,lovers:null,segs:[],fate:[],narr:'',players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
+    if(old){G=old.G;G.pot=G.pot||{heal:true,poison:true};botKey=''}else G={phase:'lobby',round:0,n:1,story:'moon',camp:false,cupid:true,hunter:false,alch:false,plus:false,openVotes:true,lovers:null,segs:[],fate:[],narr:'',players:{host:{name:myName,role:null,alive:true}},acts:{},wt:null,ds:null,sr:null,winner:null};
     if(!old){say(...tell('welcome'));G.n=1}
     peer.on('connection',c=>{c.on('data',m=>handle(m,c));c.on('error',()=>{})});
     push();if(old)engine();
@@ -561,7 +572,7 @@ const Hx={
 function view(id){
   
   const p=G.players[id],mr=G.phase==='lobby'?null:p.role,a=G.acts[id];
-  return {story:G.story,openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(['dusk','end','hunter'].includes(G.phase)))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&(a.t==='none'||G.players[a.t])}).map(i=>({from:G.players[i].name,to:G.acts[i].t==='none'?null:G.players[G.acts[i].t].name})):null,closing:!!G.closing&&(G.phase==='vote'||(G.phase==='wolves'&&mr==='wolf'&&p.alive)),chat:packOpen()&&mr==='wolf'&&p.alive?(G.chat||[]).map(m=>({n:G.players[m.from]?.name||'?',me:m.from===id,t:m.t})):null,pack:G.phase==='wolves'&&mr==='wolf'&&p.alive?of('wolf').filter(i=>i!==id).map(i=>{const a=G.acts[i];return {name:G.players[i].name,to:a&&a.r===G.round&&a.ph==='wolves'&&G.players[a.t]?G.players[a.t].name:null}}):null,cupidOn:G.cupid,hunterOn:!!G.hunter,alchOn:!!G.alch,plusOn:!!G.plus,hunt:G.phase==='hunter'?{me:id===G.hunt,name:G.players[G.hunt]?.name}:null,brew:G.phase==='alch'&&mr==='alch'&&p.alive?{victim:G.wt,...G.pot}:null,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
+  return {story:G.story,camp:!!G.camp&&G.story==='moon',openVotes:G.openVotes,vr:(G.vr&&G.vr.r===G.round&&(['dusk','end','hunter'].includes(G.phase)))?G.vr:null,live:(G.openVotes&&G.phase==='vote')?Object.keys(G.acts).filter(i=>{const a=G.acts[i];return a.r===G.round&&a.ph==='vote'&&G.players[i]&&(a.t==='none'||G.players[a.t])}).map(i=>({from:G.players[i].name,to:G.acts[i].t==='none'?null:G.players[G.acts[i].t].name})):null,closing:!!G.closing&&(G.phase==='vote'||(G.phase==='wolves'&&mr==='wolf'&&p.alive)),chat:packOpen()&&mr==='wolf'&&p.alive?(G.chat||[]).map(m=>({n:G.players[m.from]?.name||'?',me:m.from===id,t:m.t})):null,pack:G.phase==='wolves'&&mr==='wolf'&&p.alive?of('wolf').filter(i=>i!==id).map(i=>{const a=G.acts[i];return {name:G.players[i].name,to:a&&a.r===G.round&&a.ph==='wolves'&&G.players[a.t]?G.players[a.t].name:null}}):null,cupidOn:G.cupid,hunterOn:!!G.hunter,alchOn:!!G.alch,plusOn:!!G.plus,hunt:G.phase==='hunter'?{me:id===G.hunt,name:G.players[G.hunt]?.name}:null,brew:G.phase==='alch'&&mr==='alch'&&p.alive?{victim:G.wt,...G.pot}:null,lover:G.lovers&&G.lovers.includes(id)?G.lovers.find(x=>x!==id):null,phase:G.phase,round:G.round,n:G.n,narr:G.narr,segs:G.segs,fate:G.fate,winner:G.winner,host:id==='host',me:id,code,role:mr,occ:mr==='vill'?p.occ:null,occd:mr==='vill'?p.occd:null,alive:p.alive,
     list:Object.keys(G.players).map(i=>{const q=G.players[i],vis=(!q.alive||G.phase==='end'||(mr==='wolf'&&q.role==='wolf'));return {id:i,name:q.name,alive:q.alive,role:vis?q.role:null,occ:vis?q.occ:null,left:!!q.left,off:id==='host'&&offline(i)}}),
     cur:a&&a.r===G.round&&a.ph===G.phase?a.t:null,
     sr:mr==='seer'&&G.sr&&G.sr.r===G.round?G.sr:null};
@@ -604,7 +615,7 @@ function castNote(v){ // what the host's choices mean for this many players
   return `<p class="m" style="margin:8px 0">With ${n} players: ${c.w} ${c.w>1?'Werewolves':'Werewolf'}, Clairvoyant, Guardian Angel${c.x.map(k=>', '+R[k].n).join('')} and ${c.vill} ${c.vill===1?'Villager':'Villagers'}.${out.map(k=>` ${R[k].n} needs ${need(c=>c.x.includes(k))} players with these choices.`).join('')}${o.plus&&!c.plus?` The extra werewolf needs ${need(c=>c.plus)} players.`:''}</p>`;
 }
 function render(){
-  const v=V;if(!v)return;document.body.classList.remove('home');for(const c in STORIES)document.body.classList.toggle(c,v.story===c);document.body.classList.add('scene');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
+  const v=V;if(!v)return;waltz();document.body.classList.remove('home');for(const c in STORIES)document.body.classList.toggle(c,v.story===c);document.body.classList.add('scene');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
   const nmOf=i=>esc(v.list.find(x=>x.id===i)?.name||'?');
   const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n;
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
@@ -632,7 +643,7 @@ function render(){
   if(ph==='lobby'){
     const link=location.origin+location.pathname+'?r='+v.code;
     if(v.host)h+=`<div class="card c"><div class="m">Room code</div><div class="code">${v.code}</div><p class="m">Players open this page and enter the code, or use the link.</p><button class="full" data-a="copy" data-l="${esc(link)}">Copy invite link</button></div>`;
-    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p><label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label>${[['hun','hunterOn','Hunter 🏹',['hunter','shot']],['alc','alchOn','Alchemist ⚗️',['alch','poison']]].map(([id,on,n,k])=>`<label style="display:block;margin-top:6px"><input type="checkbox" id="${id}" ${v[on]?'checked':''} style="width:auto;margin-right:8px">Include the ${n}${voiced(...k)?'':' <span class="m">(narrator not recorded yet)</span>'}</label>`).join('')}<label style="display:block;margin-top:6px"><input type="checkbox" id="plw" ${v.plusOn?'checked':''} style="width:auto;margin-right:8px">Add 1 extra werewolf 🐺 (harder for the village)</label>${castNote(v)}<label style="display:block;margin-top:6px"><input type="checkbox" id="ov" ${v.openVotes?'checked':''} style="width:auto;margin-right:8px">Open voting: show votes as they’re cast</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(STORIES[v.story].name)}</b></p>`;
+    h+=v.host?`<div class="card"><b>Choose tonight’s tale</b><select id="sty">${Object.keys(STORIES).map(k=>`<option value="${k}" ${k===v.story?'selected':''}>${esc(STORIES[k].name)}</option>`).join('')}</select><p class="m">${esc(STORIES[v.story].blurb)}</p>${v.story==='moon'?`<label style="display:block;margin-bottom:6px"><input type="checkbox" id="cmp" ${v.camp?'checked':''} style="width:auto;margin-right:8px">Creature Cabaret 🕺 (campy horror in rhyme)${Object.values(TALES.camp).flat().every(sl=>sl.some(recorded))?'':' <span class="m">(narrator not recorded yet)</span>'}</label>`:''}<label><input type="checkbox" id="cup" ${v.cupidOn?'checked':''} style="width:auto;margin-right:8px">Include Cupid 💘 (needs 5+ players)</label>${[['hun','hunterOn','Hunter 🏹',['hunter','shot']],['alc','alchOn','Alchemist ⚗️',['alch','poison']]].map(([id,on,n,k])=>`<label style="display:block;margin-top:6px"><input type="checkbox" id="${id}" ${v[on]?'checked':''} style="width:auto;margin-right:8px">Include the ${n}${voiced(...k)?'':' <span class="m">(narrator not recorded yet)</span>'}</label>`).join('')}<label style="display:block;margin-top:6px"><input type="checkbox" id="plw" ${v.plusOn?'checked':''} style="width:auto;margin-right:8px">Add 1 extra werewolf 🐺 (harder for the village)</label>${castNote(v)}<label style="display:block;margin-top:6px"><input type="checkbox" id="ov" ${v.openVotes?'checked':''} style="width:auto;margin-right:8px">Open voting: show votes as they’re cast</label></div>`:`<p class="m c">Tonight’s tale: <b>${esc(taleName(v.story,v.camp))}</b></p>`;
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
     h+=v.host?(`<button class="full" data-a="addbot">🎭 Practice mode: add a practice player</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
@@ -668,7 +679,8 @@ function render(){
   $('app').innerHTML=h;packChat(v.chat);
 }
 $('app').addEventListener('change',e=>{const opt={cup:'cupid',hun:'hunter',alc:'alch',plw:'plus'}[e.target.id];if(opt&&isHost&&G.phase==='lobby'){G[opt]=e.target.checked;push();return}
-  if(e.target.id==='ov'&&isHost&&G.phase==='lobby'){G.openVotes=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){N=STORIES[e.target.value].N;G.story=e.target.value;say(...tell('welcome'));push()}});
+  if(e.target.id==='cmp'&&isHost&&G.phase==='lobby'){G.camp=e.target.checked;N=tale(G.story,G.camp);say(...tell('welcome'));push();return}
+  if(e.target.id==='ov'&&isHost&&G.phase==='lobby'){G.openVotes=e.target.checked;push();return}if(e.target.id==='sty'&&isHost&&G.phase==='lobby'&&STORIES[e.target.value]){G.story=e.target.value;N=tale(G.story,G.camp);say(...tell('welcome'));push()}});
 $('app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.k){const k=b.dataset.k;if(k==='yes'){const id=kicking;kicking=null;if(isHost)kick(id)}else{kicking=k==='no'?null:k;render()}return}
