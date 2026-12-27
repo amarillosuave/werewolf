@@ -45,6 +45,10 @@ body.home #rmo{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #rm>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-bottom:1px solid var(--line)}
 #rm h2{font:400 32px/1.1 "Pirata One",Georgia,serif;margin:0}#rm h3{font:400 25px/1.15 "Pirata One",Georgia,serif;margin:26px 0 6px}#rmb h3:first-child{margin-top:0}
 #rmb{overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 24px;flex:1}#rmb p{margin:0 0 10px}#rmb ol,#rmb ul{margin:0 0 10px;padding-left:22px}#rmb ul{list-style:disc}#rmb li{padding:3px 0;border:0}#rmb dl{margin:0}#rmb dt{font-weight:700;margin-top:14px}#rmb dt .m{font-weight:400}#rmb dd{margin:0}
+/* The same street stays behind the whole Moonhollow story, dimmed so the game is easy to read */
+body.moon{--card:rgba(17,18,28,.84);--mute:#c3bccb;--line:rgba(255,255,255,.17)}
+body.moon::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,9,15,.55),rgba(8,9,15,.3) 30%,rgba(8,9,15,.4) 65%,rgba(8,9,15,.7)),url(images/home.jpg) 64% 50%/cover no-repeat}
+body.moon h1,body.moon main>.m,body.moon #vs .m,body.moon #app>.m,body.moon #ver{text-shadow:0 1px 4px #000,0 0 8px #000}
 body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2b4;opacity:1}body.home #ver{text-shadow:0 1px 4px #000}
 </style>
 </head>
@@ -54,7 +58,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.25.5</p>
+<p class="m c" id="ver">Game version 1.26.0</p>
 </main>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
 <h3>The idea</h3>
@@ -261,7 +265,7 @@ $('rm').onclick=e=>{if(e.target===$('rm')||e.target.closest('[data-close]'))$('r
 function landing(msg){
   const r=(new URLSearchParams(location.search).get('r')||'').toUpperCase(),mine=recent('ww-host'),last=recent('ww-last');
   const back=(mine&&mine.G?`<button class="p full" id="bh" style="margin-bottom:8px">Return to the game you’re hosting (${esc(mine.code)})</button>`:'')+(last&&(!r||r===last.code)?`<button class="p full" id="bj" style="margin-bottom:8px">Rejoin room ${esc(last.code)} as ${esc(last.name)}</button>`:'');
-  document.body.classList.add('home');packChat(null);
+  document.body.classList.add('home');document.body.classList.remove('moon');packChat(null);
   $('app').innerHTML=`<div class="card">${msg?`<p><b>${esc(msg)}</b></p>`:''}<p id="st" class="m c"></p>${back?back+'<p class="m c">or start fresh</p>':''}<input id="nm" maxlength="16" placeholder="Your name" value="${esc(ls('ww-name')||'')}">
   <input id="cd" maxlength="4" placeholder="Room code" value="${esc(r)}" style="text-transform:uppercase">
   <button class="p full" id="jn">Join game</button>
@@ -566,7 +570,7 @@ function castNote(v){ // what the host's choices mean for this many players
   return `<p class="m" style="margin:8px 0">With ${n} players: ${c.w} ${c.w>1?'Werewolves':'Werewolf'}, Clairvoyant, Guardian Angel${c.x.map(k=>', '+R[k].n).join('')} and ${c.vill} ${c.vill===1?'Villager':'Villagers'}.${out.map(k=>` ${R[k].n} needs ${need(c=>c.x.includes(k))} players with these choices.`).join('')}${o.plus&&!c.plus?` The extra werewolf needs ${need(c=>c.plus)} players.`:''}</p>`;
 }
 function render(){
-  const v=V;if(!v)return;document.body.classList.remove('home');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
+  const v=V;if(!v)return;document.body.classList.remove('home');document.body.classList.toggle('moon',v.story==='moon');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
   const nmOf=i=>esc(v.list.find(x=>x.id===i)?.name||'?');
   const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n;
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
