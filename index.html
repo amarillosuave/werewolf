@@ -53,17 +53,20 @@ body.pirate::before{background:linear-gradient(rgba(5,10,14,.5),rgba(5,10,14,.28
 body.ski::before{background:linear-gradient(rgba(8,9,14,.45),rgba(8,9,14,.25) 30%,rgba(8,9,14,.4) 62%,rgba(8,9,14,.68)),url(images/chateau-frostbite.jpg) 45% 50%/cover no-repeat}
 .credit{display:none}body.space .credit{display:block}
 body.scene h1,body.scene main>.m,body.scene #vs .m,body.scene #app>.m,body.scene #ver{text-shadow:0 1px 4px #000,0 0 8px #000}
+#logo{color:inherit;text-decoration:none;display:inline-block;padding:4px 0}#logo:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
+#lv{width:min(400px,calc(100vw - 32px));border:1px solid var(--line);border-radius:16px;padding:20px;background:#12141d;color:var(--ink)}#lv::backdrop{background:rgba(5,6,10,.75)}#lv h2{font:400 28px/1.1 "Pirata One",Georgia,serif;margin:0 0 8px}#lv button{margin-top:8px}
 body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2b4;opacity:1}body.home #ver{text-shadow:0 1px 4px #000}
 </style>
 </head>
 <body>
 <main>
-<header><h1>🐺 Werewolf</h1><div><button id="vt"></button> <button id="am"></button></div></header>
+<header><h1><a href="./" id="logo" aria-label="Werewolf: go to the home page">🐺 Werewolf</a></h1><div><button id="vt"></button> <button id="am"></button></div></header>
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.28.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
+<p class="m c" id="ver">Game version 1.29.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
 </main>
+<dialog id="lv" aria-labelledby="lvt"><h2 id="lvt">Go to the home page?</h2><p id="lvm" style="margin:0 0 8px"></p><button class="p full" id="lvy">Go to home page</button><button class="full" id="lvn">Stay in the game</button></dialog>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
 <h3>The idea</h3>
 <p>Some of you are secretly werewolves. Each night the wolves choose a victim. Each day everyone argues about who the wolves are and votes to hang someone. You need 4 to 20 players, in the same room, each with their own phone.</p>
@@ -266,6 +269,15 @@ $('cf').onsubmit=e=>{
   $('ct').value='';$('ct').focus();
 };
 $('rm').onclick=e=>{if(e.target===$('rm')||e.target.closest('[data-close]'))$('rm').close()};
+// The logo goes home. A game in progress is kept, so the same phone can come straight back to it.
+function goHome(){ss('ww-tab',null);location.href=location.pathname}
+$('logo').onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
+  if(!V)return goHome();
+  $('lvm').textContent=isHost?'You are the host, so the game will pause for everyone until you come back. To return, tap “Return to the game you’re hosting” on the home page.':'You will leave this screen, but keep your place. To return, tap “Rejoin” on the home page.';
+  $('lv').showModal();
+};
+$('lvy').onclick=goHome;$('lvn').onclick=()=>$('lv').close();$('lv').onclick=e=>{if(e.target===$('lv'))$('lv').close()};
 function landing(msg){
   const r=(new URLSearchParams(location.search).get('r')||'').toUpperCase(),mine=recent('ww-host'),last=recent('ww-last');
   const back=(mine&&mine.G?`<button class="p full" id="bh" style="margin-bottom:8px">Return to the game you’re hosting (${esc(mine.code)})</button>`:'')+(last&&(!r||r===last.code)?`<button class="p full" id="bj" style="margin-bottom:8px">Rejoin room ${esc(last.code)} as ${esc(last.name)}</button>`:'');
