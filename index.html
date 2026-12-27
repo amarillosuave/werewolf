@@ -54,7 +54,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.25.0</p>
+<p class="m c" id="ver">Game version 1.25.1</p>
 </main>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
 <h3>The idea</h3>
@@ -561,7 +561,7 @@ function castNote(v){ // what the host's choices mean for this many players
 function render(){
   const v=V;if(!v)return;document.body.classList.remove('home');if(v.phase!=='reveal'&&v.phase!=='lovers')show=false;if(v.phase!=='cupid')selKey='';if(v.phase==='lobby'||v.phase==='end')ending=false;
   const nmOf=i=>esc(v.list.find(x=>x.id===i)?.name||'?');
-  const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n,tag=r=>r==='wolf'?'Werewolf':'Human';
+  const lab=x=>x.role==='vill'&&x.occ?x.occ:R[x.role].n;
   const picker=(c,t)=>`<div class="card"><p><b>${t}</b></p><div class="grid">${c.map(x=>`<button class="${x.id===v.cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><p class="m">${v.cur?'You can change your mind until everyone has chosen.':''}</p></div>`;
   const ph0=v.phase;
   const votePick=c=>{const cur=v.cur;return `<div class="card"><p><b>Cast your vote</b></p>${v.closing?`<p role="status"><b>Everyone has decided. The result is coming in ${VOTE_GRACE} seconds.</b> Tapped the wrong name? Change it now.</p>`:''}<div class="grid">${c.map(x=>`<button class="${x.id===cur?'sel':''}" data-t="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div><button class="full${cur==='none'?' sel':''}" style="margin-top:14px" data-t="none">Don’t vote this round</button><p class="m">${!cur?'You haven’t voted yet.':(cur==='none'?'You are not voting this round.':`You voted for <b>${nmOf(cur)}</b>.`)+' You can still change your mind.'}</p>${cur?`<button class="full" data-a="unvote">${cur==='none'?'Undo':'Cancel my vote'}</button>`:''}</div>`};
@@ -569,7 +569,7 @@ function render(){
   const hostRow=x=>!v.host||x.id==='host'||!x.alive||ph0==='end'?'':(x.off?' <span class="m">(not connected)</span>':'')+(kicking===x.id?`<div style="margin:6px 0"><p class="m" style="margin:0 0 6px">Remove ${esc(x.name)}?${ph0==='lobby'?'':' They will be out of this game and their role will be shown.'}</p><button data-k="yes" style="background:var(--badbg);border-color:var(--badbg);color:#fff">Remove</button> <button data-k="no">Keep</button></div>`:` <button data-k="${esc(x.id)}" aria-label="Remove ${esc(x.name)}" style="float:right;min-height:36px;padding:4px 12px;font-size:14px">Remove</button>`);
   const live=v.list.filter(x=>x.alive),ph=v.phase,role=v.role;
   let h=`<div class="card narr">${esc(v.narr)}</div>`;
-  if(v.fate&&v.fate.length)h+=`<div class="card">${v.fate.map(f=>`<div>${{heart:'💔',poison:'🧪',shot:'🏹'}[f.how]||'☠️'} <b>${esc(f.name)}</b> ${{heart:'died of a broken heart',poison:'was poisoned',shot:'was shot by the Hunter'}[f.how]||'is dead'}. They were ${esc(A(f.role))} (${f.wolf?'Werewolf':'Human'}).</div>`).join('')}</div>`;
+  if(v.fate&&v.fate.length)h+=`<div class="card">${v.fate.map(f=>`<div>${{heart:'💔',poison:'🧪',shot:'🏹'}[f.how]||'☠️'} <b>${esc(f.name)}</b> ${{heart:'died of a broken heart',poison:'was poisoned',shot:'was shot by the Hunter'}[f.how]||'is dead'}. They were ${esc(A(f.role))}${f.wolf?'':' (Human)'}.</div>`).join('')}</div>`;
   const vrCard=v.vr?`<div class="card"><b>How the village voted</b><ul>${v.vr.rows.map(r=>`<li><b>${esc(r.name)}</b> (${r.voters.length}): ${r.voters.map(x=>esc(x)).join(', ')}</li>`).join('')}</ul>${v.vr.skipped.length?`<p class="m">Didn’t vote: ${v.vr.skipped.map(x=>esc(x)).join(', ')}</p>`:''}</div>`:'';
   const liveCard=v.live&&v.live.length?`<div class="card"><b>Votes so far</b><ul>${v.live.map(x=>`<li>${esc(x.from)} ${x.to===null?'<span class="m">chose not to vote</span>':'→ '+esc(x.to)}</li>`).join('')}</ul></div>`:'';
   const ak=v.round+ph+v.n;if(aimKey!==ak){aim=null;aimKey=ak}
@@ -591,10 +591,10 @@ function render(){
     h+=`<div class="card"><b>Villagers gathered (${v.list.length})</b><ul>${v.list.map(x=>`<li>${esc(x.name)}${x.id==='host'?' 👑':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
     h+=v.host?(`<button class="full" data-a="addbot">🎭 Practice mode: add a practice player</button>`+(v.list.length>=4?`<button class="p full" data-a="start">Deal the roles</button>`:`<p class="m c">At least 4 players are needed.</p>`)):`<p class="m c">You’re in! Waiting for the host to begin…</p>`;
   }else if(ph==='reveal'){
-    h+=`<div class="card c"><div class="big">${show?R[role].e:'🂠'}</div><h2 style="margin-bottom:0">${show?(role==='vill'&&v.occ?v.occ:R[role].n):'Your secret role'}</h2><div class="m" style="margin-bottom:8px">${show?'('+tag(role)+')':''}</div><p>${show?((role==='vill'&&v.occd?v.occd+' ':'')+R[role].d):'Make sure no one is looking.'}</p>${show&&role==='wolf'?`<p>Fellow wolves: ${v.list.filter(x=>x.role==='wolf'&&x.id!==v.me).map(x=>esc(x.name)).join(', ')||'none, you hunt alone'}</p>`:''}<button class="full" data-a="show">${show?'Hide my role':'Tap to reveal'}</button></div>`;
+    h+=`<div class="card c"><div class="big">${show?R[role].e:'🂠'}</div><h2 style="margin-bottom:0">${show?(role==='vill'&&v.occ?v.occ:R[role].n):'Your secret role'}</h2><div class="m" style="margin-bottom:8px">${show&&role!=='wolf'?'(Human)':''}</div><p>${show?((role==='vill'&&v.occd?v.occd+' ':'')+R[role].d):'Make sure no one is looking.'}</p>${show&&role==='wolf'?`<p>Fellow wolves: ${v.list.filter(x=>x.role==='wolf'&&x.id!==v.me).map(x=>esc(x.name)).join(', ')||'none, you hunt alone'}</p>`:''}<button class="full" data-a="show">${show?'Hide my role':'Tap to reveal'}</button></div>`;
     h+=v.host?`<button class="p full" data-a="night">Everyone ready: begin the night</button>`:`<p class="m c">Waiting for the host to start the night…</p>`;
   }else if(ph==='end'){
-    h+=`<div class="card c"><div class="big">${W2[v.winner][0]}</div><h2>${W2[v.winner][1]}</h2></div>${vrCard}<div class="card"><ul>${v.list.map(x=>`<li>${R[x.role]?.e||''} ${esc(x.name)}: ${x.role?lab(x):''} <span class="m">(${tag(x.role)})</span></li>`).join('')}</ul></div>`;
+    h+=`<div class="card c"><div class="big">${W2[v.winner][0]}</div><h2>${W2[v.winner][1]}</h2></div>${vrCard}<div class="card"><ul>${v.list.map(x=>`<li>${R[x.role]?.e||''} ${esc(x.name)}: ${x.role?lab(x):''}${x.role==='wolf'?'':' <span class="m">(Human)</span>'}</li>`).join('')}</ul></div>`;
     if(v.host)h+=`<button class="p full" data-a="reset">Play again</button>`;
   }else{
     if(v.hunt&&v.hunt.me)h+=huntP();
@@ -617,7 +617,7 @@ function render(){
       if(ph==='dusk')h+=`<button class="p full" data-a="night">Let the night fall</button>`;
       if(TURNS.includes(ph))h+=`<button class="full late" data-a="skip">Skip waiting for slow players</button>`;
     }else if(['dawn','dusk'].includes(ph))h+=`<p class="m c">Discuss with the village. The host will move things along.</p>`;
-    h+=`<div class="card late"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+lab(x)+', '+tag(x.role)+(x.left?', left the game':'')+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover&&ph!=='lovers'?' 💘':''}${x.id===v.me?' (you)':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
+    h+=`<div class="card late"><b>The village</b><ul>${v.list.map(x=>`<li class="${x.alive?'':'dead'}">${esc(x.name)}${x.alive?'':' ('+lab(x)+(x.role==='wolf'?'':', Human')+(x.left?', left the game':'')+')'}${x.alive&&x.role==='wolf'&&x.id!==v.me?' 🐺':''}${x.id===v.lover&&ph!=='lovers'?' 💘':''}${x.id===v.me?' (you)':''}${hostRow(x)}</li>`).join('')}</ul></div>`;
   }
   if(v.host&&ph!=='lobby'&&ph!=='end')h+=ending?`<div class="card c late"><p><b>End the game for everyone?</b></p><p class="m">This reveals every role and can’t be undone.</p><button class="p full" style="background:var(--badbg);border-color:var(--badbg);color:#fff;margin-bottom:8px" data-a="endgame">Yes, end the game</button><button class="full" data-a="keep">Keep playing</button></div>`:`<button class="full late" style="color:var(--bad)" data-a="askend">End game</button>`;
   $('app').innerHTML=h;packChat(v.chat);
