@@ -720,10 +720,6 @@
   "text": "Dawn breaks pale over the mountains, and a trail of blood leads from the lodge across the snow."
  },
  {
-  "id": "56e206b7",
-  "text": "Accusations ricochet around the great hall, but no side will yield. Chairs overturn and tempers snap."
- },
- {
   "id": "db0b774e",
   "text": "Everyone, open your eyes. Look now at your device."
  },
@@ -1822,5 +1818,9 @@
  {
   "id": "7f414115",
   "text": "A red light blooms inside the lodge, and then there is smoke, and then there is one coat too many on the rack."
+ },
+ {
+  "id": "fa5cb631",
+  "text": "Chairs overturn and tempers snap."
  }
 ]

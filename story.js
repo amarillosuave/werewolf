@@ -815,7 +815,7 @@ const TALES={
   ],
   "tie": [
    [
-    "Accusations ricochet around the great hall, but no side will yield. Chairs overturn and tempers snap.",
+    "Chairs overturn and tempers snap.",
     "Everyone has a theory, and no two of them fit. The argument burns out long before the fire does."
    ],
    [
