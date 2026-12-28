@@ -31,7 +31,6 @@ If you change the story text in `index.html`, the matching lines need new entrie
 | --- | --- |
 | `index.html` | The whole game |
 | `sounds/` | Distant wolf howls, played every 2 minutes while ambience is on (made for this game) |
-| `sounds/waltz.mp3` | Organ waltz for Creature Cabaret (made for this game) |
 | `images/` | Backgrounds: `home.jpg` for the home page and Moonhollow, `salty-siren.jpg`, `moon-base.jpg` (ESA/Foster + Partners) and `chateau-frostbite.jpg` for the other stories |
 | `fonts/` | Pirata One, SIL Open Font License |
 | `story.js` | The narration, in mix-and-match parts for each location |
