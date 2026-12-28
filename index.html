@@ -65,7 +65,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.36.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
+<p class="m c" id="ver">Game version 1.37.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
 </main>
 <dialog id="lv" aria-labelledby="lvt"><h2 id="lvt">Go to the home page?</h2><p id="lvm" style="margin:0 0 8px"></p><button class="p full" id="lvy">Go to home page</button><button class="full" id="lvn">Stay in the game</button></dialog>
 <dialog id="rm" aria-labelledby="rmt"><div><h2 id="rmt">How to play</h2><button data-close>Close</button></div><div id="rmb" tabindex="0">
@@ -129,7 +129,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <li><b>Odd behaviour?</b> Refresh every phone so they all show the same game version.</li></ul>
 <button class="p full" data-close style="margin-top:10px">Got it</button>
 </div></dialog>
-<script src="story.js?v=7"></script>
+<script src="story.js?v=8"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -233,7 +233,7 @@ async function getClip(line){
 let preStory='';
 async function preload(){ // only on the phone that narrates
   const st=V&&V.story&&V.story+(V.camp?'+camp':'');if(!voice||!st||st===preStory)return;preStory=st;
-  const n=tale(V.story,V.camp),q=[...new Set(['welcome','reveal','cupid','open','lovers','wolves','seer','doc','spared','dead','heart','beats','day','vote','tie','hang','dusk','winV','winW','winL','alch','poison','hunter','shot'].flatMap(k=>n[k].flatMap(options)).flatMap(chunksOf))];
+  const n=tale(V.story,V.camp),q=[...new Set(['welcome','reveal','cupid','open','lovers','wolves','seer','doc','spared','dead','heart','beats','day','vote','tie','hang','dusk','winV','winW','winL','alch','poison','hunter','shot','wake'].flatMap(k=>n[k].flatMap(options)).flatMap(chunksOf))];
   const run=async()=>{while(q.length&&preStory===st)await getBytes(q.shift())};
   run();run();run();
 }
@@ -447,7 +447,7 @@ function dawn(){
   const v=G.wt&&G.wt!==G.ds&&!G.saved&&G.players[G.wt].alive?G.wt:null;G.fate=[];let t=[];
   if(v)t.push(...tell('dead'),...(die(v)||[]));
   if(G.pt&&G.players[G.pt]&&G.players[G.pt].alive)t.push(...tell('poison'),...(die(G.pt,'poison')||[]));
-  settle(t.length?t:tell('spared'),'dawn');
+  settle([...tell('wake'),...(t.length?t:tell('spared'))],'dawn'); // the village is told to wake before any news
 }
 // After any deaths: a fallen Hunter shoots first, then check for a winner, then carry on
 function settle(t,next){

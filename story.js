@@ -226,6 +226,11 @@ const TALES={
     "The string snaps, and the bolt crosses the square before anyone can scream. Someone in the crowd looks down at their own chest, and folds.",
     "When the screaming stops, there is one more grave to dig."
    ]
+  ],
+  "wake": [
+   [
+    "Everyone, open your eyes."
+   ]
   ]
  },
  "pirate": {
@@ -447,6 +452,11 @@ const TALES={
     "The harpoon sings across the deck and pins one more soul to the mast.",
     "The pistol cracks, the gulls scatter, and another sailor drops to the planks with a look of great surprise."
    ]
+  ],
+  "wake": [
+   [
+    "Everyone, open your eyes."
+   ]
   ]
  },
  "space": {
@@ -662,6 +672,11 @@ const TALES={
     "A smell of burnt metal, and one more empty uniform on the floor.",
     "The drone turns once, fires once, and returns politely to its charger. Someone in the crew does not get up."
    ]
+  ],
+  "wake": [
+   [
+    "Everyone, open your eyes."
+   ]
   ]
  },
  "ski": {
@@ -876,6 +891,11 @@ const TALES={
     "The shot rings off every peak in the valley. When the echo fades, the great hall is one guest quieter.",
     "A red light blooms inside the lodge, and then there is smoke, and then there is one coat too many on the rack."
    ]
+  ],
+  "wake": [
+   [
+    "Everyone, open your eyes."
+   ]
   ]
  },
  "camp": {
@@ -1084,6 +1104,11 @@ const TALES={
   "winL": [
    [
     "And as the smoke rolls off the stage, two lovers sway together, one human and one covered up in fur instead of leather! The lovers win!"
+   ]
+  ],
+  "wake": [
+   [
+    "Now everyone, open up your eyes!"
    ]
   ]
  }
