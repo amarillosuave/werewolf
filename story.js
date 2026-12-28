@@ -903,7 +903,7 @@ const TALES={
    [
     "Good evening, fiends and party guests, and welcome to the hollow, where every road goes one way in, and no one’s left to follow!",
     "Come in, come in, and mind the bats, we’ve swept the cobwebs neatly, and tuned the organ up so loud it rots the teeth completely!",
-    "Oh, Moonhollow, you gloomy dish, with fog around your ankles, tonight we dance, tonight we dine, and some of you are candles!"
+    "Oh, Thriller Town, you gloomy dish, with fog around your ankles, tonight we dance, tonight we dine, and some of you are candles!"
    ],
    [
     "For one of you wears borrowed skin and has a taste for tailors, so grab a chair, and guard your throat, and never trust the wailers!",
@@ -1113,4 +1113,4 @@ const TALES={
   ]
  }
 };
-const PENDING=new Set([]);
+const PENDING=new Set(["7d248dbb"]);

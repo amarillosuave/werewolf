@@ -1832,10 +1832,6 @@
   "text": "Come in, come in, and mind the bats, we’ve swept the cobwebs neatly, and tuned the organ up so loud it rots the teeth completely!"
  },
  {
-  "id": "5d0c4957",
-  "text": "Oh, Moonhollow, you gloomy dish, with fog around your ankles, tonight we dance, tonight we dine, and some of you are candles!"
- },
- {
   "id": "4fa0fc80",
   "text": "For one of you wears borrowed skin and has a taste for tailors, so grab a chair, and guard your throat, and never trust the wailers!"
  },
@@ -2162,5 +2158,10 @@
  {
   "id": "f3c35209",
   "text": "Now everyone, open up your eyes!"
+ },
+ {
+  "id": "7d248dbb",
+  "text": "Oh, Thriller Town, you gloomy dish, with fog around your ankles, tonight we dance, tonight we dine, and some of you are candles!",
+  "todo": true
  }
 ]
