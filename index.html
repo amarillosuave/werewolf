@@ -66,7 +66,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.40.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
+<p class="m c" id="ver">Game version 1.41.0<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
 </main>
 <dialog id="lv" aria-labelledby="lvt"><h2 id="lvt">Go to the home page?</h2><p id="lvm" style="margin:0 0 8px"></p><button class="p full" id="lvy">Go to home page</button><button class="full" id="lvn">Stay in the game</button></dialog>
 <dialog id="pw" aria-labelledby="pwt"><form id="pwf"><h2 id="pwt">Premium Version 👑</h2><p style="margin:0 0 8px">The narrator announces each death by name. Enter the password to turn it on.</p><input id="pwi" type="password" aria-label="Password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p id="pwe" role="alert" style="color:var(--bad);min-height:1.4em;margin:6px 0"></p><button class="p full" type="submit">Turn on</button><button class="full" type="button" id="pwn">Cancel</button></form></dialog>
@@ -247,17 +247,31 @@ async function preload(){ // only on the phone that narrates
 }
 function hush(){spk++;kSrcs.forEach(x=>{try{x.stop()}catch(e){}});kSrcs=[];kNext=0}
 const STAGE_PAUSE=5000; // silence before each new stage, so the last player can close their eyes unseen
+/* A turn waits for the narrator: picks made while he talks count, but the story moves on only when he has finished. */
+let talking=false,talkT,held=false;
+function setTalk(on){
+  clearTimeout(talkT);talking=on;
+  if(on)talkT=setTimeout(()=>setTalk(false),180000); // never hold a game up forever
+  if(isHost){if(!on&&G)engine()}else if(conn&&conn.open)try{conn.send({k:'talk',n:on&&V?V.n:null})}catch(e){}
+}
+const narrating=()=>talking||Object.values(conns).some(c=>c&&c.open&&c.talk===G.n&&Date.now()-(c.heard||0)<15000); // his voice may be on another phone
+async function talkedOut(my){ // resolves once the queued sound has played, or if the phone stops playing it
+  let at=-1,still=0;
+  while(my===spk&&kac&&kNext&&kac.currentTime<kNext+.4&&still<40){await new Promise(r=>setTimeout(r,200));still=kac.currentTime>at?0:still+1;at=kac.currentTime}
+  if(my===spk)setTalk(false);
+}
 async function speak(said,pause){
-  hush();wake();const my=spk,starts=new Set(),lines=[].concat(said).flatMap((p,i,all)=>{starts.add(all.slice(0,i).flatMap(chunksOf).length);return chunksOf(p)}),jobs=lines.map(getClip);
+  hush();setTalk(true);wake();const my=spk,starts=new Set(),lines=[].concat(said).flatMap((p,i,all)=>{starts.add(all.slice(0,i).flatMap(chunksOf).length);return chunksOf(p)}),jobs=lines.map(getClip);
   if(pause){await new Promise(r=>setTimeout(r,pause));if(my!==spk)return;kac.resume()}
   for(let i=0;i<lines.length;i++){
     const a=await jobs[i];if(my!==spk)return;
     if(a)schedBuf(stretch(a,spd),starts.has(i)?GAP_PASSAGE:GAP_SENTENCE);else console.warn('No recording for:',lines[i]);
   }
+  talkedOut(my);
 }
 $('spd').value=String(spd);$('spd').onchange=e=>{spd=parseFloat(e.target.value)||1;ls('ww-spd2',String(spd));speak(TEST)};
 function vtl(){$('vt').textContent=voice?'🔊 Narrator on':'🔈 Narrator off';$('vs').style.display=voice?'block':'none'}
-$('vt').onclick=()=>{voice=!voice;vtl();if(voice){wake();if(V){speak(V.segs||V.narr);preload()}}else{hush();media(amb)}};vtl();
+$('vt').onclick=()=>{voice=!voice;vtl();if(voice){wake();if(V){speak(V.segs||V.narr);preload()}}else{hush();setTalk(false);media(amb)}};vtl();
 function ambStart(){
   media(true);
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
@@ -382,7 +396,7 @@ function ensurePeer(){
 const LIBFAIL='Couldn’t load the networking library. Check your internet connection or ad blocker and try again.';
 const save=v=>{ls('ww-host',JSON.stringify({...v,t:Date.now()}));ss('ww-tab','host:'+v.code)};
 function leave(msg){ // stop connecting and go back to the first screen
-  clearTimeout(rt);const p=peer;conn=null;peer=null;V=null;lastN=null;ss('ww-tab',null);ls('ww-last','');if(p)p.destroy();hush();landing(msg);
+  clearTimeout(rt);const p=peer;conn=null;peer=null;V=null;lastN=null;ss('ww-tab',null);ls('ww-last','');if(p)p.destroy();hush();clearTimeout(talkT);talking=false;landing(msg);
 }
 async function hostGame(old){
   isHost=true;if(old&&old.G.camp&&old.G.story==='moon')old.G.story='town';N=old?STORIES[old.G.story].N:TALES.moon;status('Setting up your room…');
@@ -485,7 +499,8 @@ function engine(force){
   const ph=G.phase,r=G.round;if(!TURNS.includes(ph))return;
   const ids=ph==='alch'?of('alch'):ph==='hunter'?[G.hunt]:ph==='cupid'?of('cupid'):ph==='wolves'?of('wolf'):ph==='seer'?of('seer'):ph==='doc'?of('doc'):al();
   const got=ids.filter(i=>{const a=G.acts[i];return a&&a.r===r&&a.ph===ph&&valid(i,a.t)});
-  clearTimeout(closeT);
+  clearTimeout(closeT);held=false;
+  if(!force&&got.length===ids.length&&narrating()){held=true;if(G.closing){G.closing=false;push()}return} // setTalk calls back here
   if(ph==='vote'&&!force){ // once everyone has decided, leave a few seconds to fix a mistaken tap
     const all=got.length===ids.length;
     if(all)closeT=setTimeout(()=>engine(true),VOTE_GRACE*1000);
@@ -521,6 +536,7 @@ function engine(force){
 }
 function handle(m,c){
   if(!m)return;c.heard=Date.now();if(m.k==='ping'){c.send({k:'pong'});return}
+  if(m.k==='talk'){c.talk=m.n;if(m.n===null)engine();return}
   if(m.k==='join'){
     if(typeof m.pid!=='string'||m.pid==='host'||m.pid.startsWith('bot'))return;
     G.keys=G.keys||{};
@@ -544,7 +560,7 @@ function handle(m,c){
   }
 }
 const offline=i=>i!=='host'&&!G.players[i].bot&&!(conns[i]&&conns[i].open&&Date.now()-(conns[i].heard||0)<15000);
-let offKey='';setInterval(()=>{if(!isHost||!G||!V)return;const k=Object.keys(G.players).filter(offline).join();if(k!==offKey){offKey=k;V=view('host');render()}},3000);
+let offKey='';setInterval(()=>{if(!isHost||!G||!V)return;if(held&&!narrating())engine();const k=Object.keys(G.players).filter(offline).join();if(k!==offKey){offKey=k;V=view('host');render()}},3000);
 function sendAway(id,msg){const c=conns[id];delete conns[id];delete G.players[id];if(G.keys)delete G.keys[id];if(c){c.pid=null;try{c.send({k:'err',msg})}catch(e){}}}
 function kick(id){
   const p=G.players[id];if(!p||id==='host'||G.phase==='end')return;
