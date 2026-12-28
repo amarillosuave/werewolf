@@ -66,7 +66,7 @@ body.home h1{text-shadow:0 1px 8px #000}body.home input::placeholder{color:#a9a2
 <div id="vs" style="display:none;margin-bottom:10px"><label class="m" for="spd" style="display:block">Narrator speed</label><select id="spd"><option value="0.85">Slower</option><option value="1">Normal</option><option value="1.15">Brisk</option><option value="1.3">Fast</option></select></div>
 <div id="app"></div>
 <div id="chat" class="card" hidden><b>🐺 Pack chat</b><p class="m" style="margin:0 0 8px">Only the werewolves can see this. It clears when your turn ends.</p><div id="cl" role="log" aria-label="Pack messages"></div><form id="cf"><input id="ct" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Message your pack…" aria-label="Message your pack"><button class="p">Send</button></form></div>
-<p class="m c" id="ver">Game version 1.39.1<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
+<p class="m c" id="ver">Game version 1.39.2<span class="credit">Moon base image: ESA/Foster + Partners</span></p>
 </main>
 <dialog id="lv" aria-labelledby="lvt"><h2 id="lvt">Go to the home page?</h2><p id="lvm" style="margin:0 0 8px"></p><button class="p full" id="lvy">Go to home page</button><button class="full" id="lvn">Stay in the game</button></dialog>
 <dialog id="pw" aria-labelledby="pwt"><form id="pwf"><h2 id="pwt">Premium Version 👑</h2><p style="margin:0 0 8px">The narrator announces each death by name. Enter the password to turn it on.</p><input id="pwi" type="password" aria-label="Password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p id="pwe" role="alert" style="color:var(--bad);min-height:1.4em;margin:6px 0"></p><button class="p full" type="submit">Turn on</button><button class="full" type="button" id="pwn">Cancel</button></form></dialog>
@@ -578,7 +578,9 @@ const Hx={
   addbot(){if(G.phase!=='lobby'||Object.keys(G.players).length>=20)return;
     const nm=atob('UmVoYW0sU2hhZWVtLEZhdmlhLE1heXVyLEl2YW4sRWxoYW4sVG9uaSxTYWxpbmEsU2hlbGRvbixKdW5vLEtpdA==').split(','),used=Object.values(G.players).map(p=>p.name),real=Object.values(G.players).filter(p=>!p.bot).map(p=>nkey(firstName(p.name)));
     let k=1;while(G.players['bot'+k])k++; // first free place, so nobody is overwritten
-    let name,r=1;do{name=nm.map(n=>'🎭 '+n+(r>1?' '+r:'')).find((n,i)=>!used.includes(n)&&!(r===1&&real.includes(nkey(nm[i]))));r++}while(!name);
+    let name,r=1;do{ // a random unused name each time; numbers only once every name is taken
+      const free=nm.filter(n=>!used.includes('🎭 '+n+(r>1?' '+r:''))&&!(r===1&&real.includes(nkey(n))));
+      if(free.length)name='🎭 '+free[Math.floor(Math.random()*free.length)]+(r>1?' '+r:'');r++}while(!name);
     G.players['bot'+k]={name,role:null,alive:true,bot:true};
   },
   // no spoken line: ending the game also cuts the narrator off
